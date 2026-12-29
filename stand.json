@@ -1,10 +1,10 @@
 {
- "version": "2026-12-29 19:22 UTC, Fünf Spiele, TAK online",
- "commit": "767f6f181debc13bfb80801871066993d60bdfa2",
+ "version": "2026-12-29 19:40 UTC, Alle fünf Spiele auf spgames",
+ "commit": "87b46004b25966986040ff6de0ed7bf7521a6909",
  "dateien": {
   "index.html": {
-   "sha256": "d0b638d132f1f11eb0575d69e9e119ad91cc659c3e790fe0c8382834408a5394",
-   "bytes": 9283
+   "sha256": "770eb8509be16848320cd64ef683dd80550ef0e73e548f2fcad8ba9c805a5f91",
+   "bytes": 9318
   },
   "m/logo-tak.webp": {
    "sha256": "067130ea799fc69b8ebb9d2d9a74ed23ba82d37e7794a6f97ac1558a3a71f1cf",
@@ -33,6 +33,202 @@
   "m/vorschau-5.jpg": {
    "sha256": "267d6a81318cc702c78a7dd0a8e5483c281e0c16bca5c7ac3079e15bf81356bf",
    "bytes": 179034
+  },
+  "nachglut/basis.txt": {
+   "sha256": "839aaa39a66c04892f5a61d81ec5212dcd06af8daaa830e6860fc0d8881883d4",
+   "bytes": 3008668
+  },
+  "nachglut/bonus.js": {
+   "sha256": "40fd67fbb7e63cab89351032cf1a3da89ed9f56f551f98a2122e66883d8047d0",
+   "bytes": 30556
+  },
+  "nachglut/bonus.txt": {
+   "sha256": "3c9fd6061b09c039a384c5c88980003372265d2f6978240ad0bb5d5d597a0d32",
+   "bytes": 5441016
+  },
+  "nachglut/engine.js": {
+   "sha256": "a593ed92dda45976a1a682c1be251663fb1b5957d7b00e62d078cfe82d8689ff",
+   "bytes": 46493
+  },
+  "nachglut/epilog.js": {
+   "sha256": "ec0410be74393aa0fba935c03f0a519d43dc6588667ea59e40b9fb1e05ed0d9f",
+   "bytes": 9034
+  },
+  "nachglut/game.js": {
+   "sha256": "e7f50be75b73d500caf44497e7fd8dc6de7ec0bd625f01aec8511a453bda5e03",
+   "bytes": 28175
+  },
+  "nachglut/geheim.js": {
+   "sha256": "398a517b868e0e822c300513a97eee2674e5886336bf8e9b4a20770edf192471",
+   "bytes": 9255
+  },
+  "nachglut/haus.js": {
+   "sha256": "943d8cdbeb95429c9c2bc4ac5c316bb3a8d136d9a967ceab6f32185e8ae1e864",
+   "bytes": 38610
+  },
+  "nachglut/haus.txt": {
+   "sha256": "5855e684d2f7fa15da4ea01776c8903f9c4e1788b781b950d63e3aa966bf78a0",
+   "bytes": 4396844
+  },
+  "nachglut/index.html": {
+   "sha256": "2629d9d879ec5b1e6bf9cee8bb857907980cc8f4cadc8436f4535e540bac1546",
+   "bytes": 73473
+  },
+  "nachglut/kapitel1.jpg": {
+   "sha256": "148dae265099ebb05a54bddcb97326b6586c932c7d98e2ea83bd55b20e402c41",
+   "bytes": 36419
+  },
+  "nachglut/kapitel2.jpg": {
+   "sha256": "1009f74510fe41b62abe7f642ca92dcf4769d4f936b387d9dacdeeaa5a363d79",
+   "bytes": 28885
+  },
+  "nachglut/kapitel3.jpg": {
+   "sha256": "5b5fbbc6e6b637640e863c05efcdb0030d4ac02308c6be7ef1eaba73582a0873",
+   "bytes": 38033
+  },
+  "nachglut/kapitel4.jpg": {
+   "sha256": "e027773fca322eee651b6cd505bc1ad43d621cb43c3f712bda8c5a79020c09ba",
+   "bytes": 27613
+  },
+  "nachglut/kapitel5.jpg": {
+   "sha256": "3a76a6c69c1eaf8bb8ba89cb678a86a44b6cf997bd27e86ea7d078a91edfbb45",
+   "bytes": 23797
+  },
+  "nachglut/markt.js": {
+   "sha256": "4a7b5381123f4ae369a519b2d5d8235b13cb224777c5fec4edad6408952f8a63",
+   "bytes": 33689
+  },
+  "nachglut/markt.txt": {
+   "sha256": "a0d683f20e0a8c3b3cf1fec04b340569de0cb211503686e3db43b0a32648b561",
+   "bytes": 2668800
+  },
+  "nachglut/menue1-hoch.jpg": {
+   "sha256": "22f8f63ca13366358aea809c7102beeba642245d7679a9e2e3b98b37d7f10762",
+   "bytes": 162665
+  },
+  "nachglut/menue1-quer.jpg": {
+   "sha256": "6143ceea3a4abd221ca820f7d1c23a76de034058d6d0088e3f6a414b54c1da15",
+   "bytes": 218156
+  },
+  "nachglut/menue2-hoch.jpg": {
+   "sha256": "4311ff30f9ec589fc0f21dbfed42abeda1a985e3c8e37c7f6d6d18f9a26753c7",
+   "bytes": 140968
+  },
+  "nachglut/menue2-quer.jpg": {
+   "sha256": "368064c033e40f51821921ed6d808e214310c349932389d24d2668fb28cbf26e",
+   "bytes": 193832
+  },
+  "nachglut/menue3-hoch.jpg": {
+   "sha256": "e57767229e003a69d07e5a47ba4b15549414fbb339bb563a6eb3e091d20163b8",
+   "bytes": 172538
+  },
+  "nachglut/menue3-quer.jpg": {
+   "sha256": "4a50ef9265b0be4956c9a113cf726fb86538695e065b52cb66bf8180bc839b02",
+   "bytes": 180348
+  },
+  "nachglut/menue4-hoch.jpg": {
+   "sha256": "3e7c427317b7d7efd6b22fef53a3b303b69bcb2f9d1e1bc89c73567e4614ca32",
+   "bytes": 141678
+  },
+  "nachglut/menue4-quer.jpg": {
+   "sha256": "0f7441df1077bbe7dbcf5ec99b2a444fb9c03c6d3bcf0ffad2f7b28f7ad84d84",
+   "bytes": 231834
+  },
+  "nachglut/menue5-hoch.jpg": {
+   "sha256": "31334d0e953b9bed99fe03e610277742d51c24b1fe7ef9cfbff846f9ad939b1e",
+   "bytes": 112077
+  },
+  "nachglut/menue5-quer.jpg": {
+   "sha256": "874729e7ea119c7a03a194ec694b02a5f175d2fcf2fbde654e39950562b53b52",
+   "bytes": 143882
+  },
+  "nachglut/szene.js": {
+   "sha256": "58e79752923bd1731ae11eb9b5c287cf40625961eb7f36c3d2fc3dfcd2316308",
+   "bytes": 6720
+  },
+  "nachglut/turm.js": {
+   "sha256": "69dcf648d9f8720c7b39e7278dd722e716e75285fd28376efa55f85b367fd7df",
+   "bytes": 30454
+  },
+  "nachglut/turm.txt": {
+   "sha256": "2123d32d72c01adb32de2371e309ece2a35eb4f0f3ed527a0bdc212a42d76fa7",
+   "bytes": 2795828
+  },
+  "nachglut/vorschau.jpg": {
+   "sha256": "30f09927164831e6b048e7c4922b7120b833340df725b42600eb9aa36236c863",
+   "bytes": 168870
+  },
+  "nachglut/wal.js": {
+   "sha256": "aa938b98e05259b74d3ca95a6f8330e2cd5b79e778da64e3dfc8acbe7cb95101",
+   "bytes": 15891
+  },
+  "papierrennen/index.html": {
+   "sha256": "0766a8996e36caf62cea0cb8640402e69ee89b79e3da3b5ddc522715263fba09",
+   "bytes": 1713200
+  },
+  "papierrennen/logo.webp": {
+   "sha256": "eb4aa8fa4babaaec1dd45161b4f30cc28de978527316579157bcec85d845b6d1",
+   "bytes": 87674
+  },
+  "papierrennen/vorschau.jpg": {
+   "sha256": "d477e17b19e560f444242f9e471bdb4e9d491bc80e6291a7bc2c53d4e7bf8a80",
+   "bytes": 154090
+  },
+  "sternklau/index.html": {
+   "sha256": "e030def657518c6646c1d5f2e10281716686bfba9af9bf983cbca4c51c21fd71",
+   "bytes": 274115
+  },
+  "sternklau/logo.webp": {
+   "sha256": "c71cdd349809d8c41efd1fd7b658c7e9a887a39255aa668a19f08ce70069b0f3",
+   "bytes": 129894
+  },
+  "sternklau/vorschau.jpg": {
+   "sha256": "3879d83702fd27e7e952c0c1f29cc32141a12233654cfed43432d3598c6b344c",
+   "bytes": 112341
+  },
+  "sunshifter/index.html": {
+   "sha256": "0ce6441906375b45958ab315f19b994fb66765d1ba8c55db733162bde443ba9e",
+   "bytes": 399482
+  },
+  "sunshifter/logo.webp": {
+   "sha256": "4a779376e1cbdecb144f9f139ba118189acf7e9b80ea263a4c479f2967ce441e",
+   "bytes": 38132
+  },
+  "sunshifter/vorschau.jpg": {
+   "sha256": "92e5e75a5e5b33993ab6de4f0e739dd63ad87c38be23b5311d453203a75e0a7d",
+   "bytes": 147999
+  },
+  "sunshifter/welt1.js": {
+   "sha256": "c5425c452275e1dcd939ca918998502e0ce67b77563bd01c149afe4c161dc5cb",
+   "bytes": 1837000
+  },
+  "sunshifter/welt2.js": {
+   "sha256": "b84445aa4656d76a32b32e9ecfb49ee18428602201d9d37a22d1213a0f3aafad",
+   "bytes": 3353797
+  },
+  "sunshifter/welt3.js": {
+   "sha256": "ede325572cc2eba9bf97296b21245c27c2d0286c8430535b282424d5e2f2fd52",
+   "bytes": 1837000
+  },
+  "sunshifter/welt4.js": {
+   "sha256": "979733886ae655ef50edb63d27aa487826b2f2c0d4b9fcf4c975f4cb7e7e9e42",
+   "bytes": 1212001
+  },
+  "sunshifter/welt5.js": {
+   "sha256": "9b0017f601f8531551539e2394fc60b79ba064bf769fe8ec38054d03a88fcbbf",
+   "bytes": 1837000
+  },
+  "sunshifter/welt6.js": {
+   "sha256": "04527e5d7e37db540b5120caf9573778fd4a426ebc6a74cb11d8b680761121ab",
+   "bytes": 776902
+  },
+  "sunshifter/welt7.js": {
+   "sha256": "f5f72b307dade0a1cf0a35fac624b925a4c74b97ae3bc8fe230eebe5913e906e",
+   "bytes": 1836996
+  },
+  "sunshifter/welt8.js": {
+   "sha256": "2a75c162ae0882230a32b4f43910a235db940f144e2b8f0556807e16c9275689",
+   "bytes": 911303
   },
   "tak/academy.js": {
    "sha256": "b9e138683ce738f45c26265d9c8d95b114ecafe7a7d2f3e33aef79d52079441c",
