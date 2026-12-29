@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<base href="/m/">
+<title>SP Games</title>
+<meta property="og:title" content="SP Games">
+<meta property="og:description" content="3D-Spiele, direkt im Browser spielbar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://spgames.file-co.de/">
+<meta property="og:image" content="https://spgames.file-co.de/m/vorschau-5.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="SP Games: Startmenü im Stil einer Spielkonsole für fünf 3D-Browserspiele: Nachglut, Sunshifter, Papierrennen Mittelberg, Sternklau und TAK. Hinter dem Menü läuft zu jedem Spiel ein stummer Mini-Trailer von zwölf Sekunden in Schleife. Man blättert durch Tippen, Wischen oder Pfeiltasten und öffnet das Spiel mit einem Knopf. Spielesammlung, Launcher, Galerie.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--f:#ff8a2b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#140b09;color:#fff;font:500 18px/1.42 Figtree,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
+#buehne{position:relative;height:100%;min-height:360px;overflow:hidden;touch-action:pan-y}
+.film{position:absolute;inset:0;opacity:0;transition:opacity 1.1s;background:#140b09 50% 50%/cover}
+.film.an{opacity:1}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.film video.da{opacity:1}
+.schatten{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(14,8,7,.93),rgba(14,8,7,.55) 34%,rgba(14,8,7,0) 68%),linear-gradient(rgba(14,8,7,.62),rgba(14,8,7,0) 20%)}
+header{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:30px 56px;font-weight:600;font-size:20px}
+header h1{margin:0;line-height:0}header img{height:136px;width:auto;display:block}#zahl{text-shadow:0 1px 6px #140b09}
+#text{position:absolute;left:56px;right:56px;bottom:168px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+#text h2{margin:0;font:400 min(13cqw,18vh)/1.03 Anton,Impact,"Arial Narrow",sans-serif;font-size:min(13vw,17vh);text-transform:uppercase}
+#text h2{--b:44vw;--h:38vh}#text h2 img{display:block;height:min(var(--h),calc((var(--b))/var(--r)));width:auto;filter:drop-shadow(0 3px 10px rgba(14,8,7,.45))}
+#text h2 span{display:block;white-space:nowrap}
+#text p{margin:0;font-size:20px;max-width:42ch;text-shadow:0 1px 8px #140b09}
+#text a{display:inline-flex;align-items:center;min-height:58px;padding:0 46px;background:var(--f);color:#140b09;font-size:21px;font-weight:700;text-decoration:none;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:background .6s}
+.a>*,.b>*{animation:rein .75s cubic-bezier(.2,.8,.3,1) both}.b>*{animation-name:rein2}
+#text>:nth-child(2){animation-delay:.09s}#text>:nth-child(3){animation-delay:.18s}
+@keyframes rein{from{opacity:0;transform:translateX(64px)}}@keyframes rein2{from{opacity:0;transform:translateX(64px)}}
+nav{position:absolute;left:0;right:0;bottom:22px;display:flex;gap:14px;padding:14px 68px}
+nav button{flex:1 1 0;height:92px;padding:0;border:0;overflow:hidden;position:relative;background:#000;cursor:pointer;transform:skewX(-14deg);transition:flex-grow .45s cubic-bezier(.3,1.3,.4,1),transform .3s,box-shadow .3s}
+nav i{position:absolute;inset:0 -14px;transform:skewX(14deg);background:50% 50%/cover}
+nav button:hover{transform:skewX(-14deg) translateY(-5px)}
+nav button[aria-pressed=true]{flex-grow:1.9;transform:skewX(-14deg) translateY(-6px);box-shadow:0 0 0 4px var(--f)}
+:focus-visible{outline:3px solid #fff;outline-offset:6px}
+@media(min-aspect-ratio:1/1){header{flex-direction:row-reverse}}
+@media(max-aspect-ratio:1/1){header{padding:18px 20px;font-size:18px}header img{height:112px}nav{padding:12px 28px;bottom:16px;gap:11px}nav button{height:74px}#text{left:20px;right:20px;bottom:124px;gap:13px}#text h2{font-size:min(14.5vw,11vh);--b:100vw - 40px;--h:28vh}#text p{font-size:18px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#text h2{--h:32vh}header{padding:10px 28px}header img{height:92px}#text{left:28px;right:28px;bottom:92px;gap:8px}#text h2{font-size:15vh}#text p{font-size:16px;max-width:54ch}#text a{min-height:44px;font-size:18px;padding:0 34px}nav{padding:8px 40px;bottom:8px}nav button{height:58px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="buehne"><div id="filme" aria-hidden="true"></div><div class="schatten"></div>
+<header><h1><img src="logo.webp" width="286" height="330" alt="SP Games"></h1><span id="zahl">1 von 5</span></header>
+<div id="text" aria-live="polite"></div><nav aria-label="Spiele"></nav></div>
+<script>
+{
+// Neues Spiel: Eintrag ergänzen (logo: Datei, Breite, Höhe; ohne logo steht der Name als Schrift) und <id>-hoch.mp4, <id>-quer.mp4 sowie die gleichnamigen .jpg dazulegen
+const SPIELE=[
+{id:'papierrennen',logo:['logo-papierrennen.webp',917,560],z:['Papierrennen','Mittelberg'],url:'https://paperrace.file-co.de/',farbe:'#6fdc8c',text:'Sechs Tiere, drei Runden, null Rücksicht. Finde die Abkürzung, bevor dir die Krähe die Sicht nimmt.'},
+{id:'nachglut',logo:['logo-nachglut.svg',930,150],z:['Nachglut'],url:'https://nachglut.file-co.de/',farbe:'#ff8a2b',text:'Seit der Sturmnacht wird es hier nie Morgen. Dreh die Zeit zurück und finde heraus, warum.'},
+{id:'sunshifter',logo:['logo-sunshifter.webp',834,260],z:['Sunshifter'],url:'https://sunshifter.file-co.de/',farbe:'#ffd27a',text:'Du hältst die Sonne in der Hand. Schieb sie weiter, und die Schatten verraten ihre Geheimnisse.'},
+{id:'stern',logo:['logo-stern.webp',1029,520],z:['Sternklau'],url:'https://sternklau.file-co.de/',farbe:'#ffe14a',text:'Der Stern vom Christbaum ist weg! Schleich durch die Papierstadt, sammle Beweise und stell den Dieb, bevor es zwölf schlägt.'},
+{id:'tak3',logo:['logo-tak.webp',868,341],z:['TAK'],url:'https://spgames.file-co.de/tak/',farbe:'#c4dd86',text:'Bau deine Straße von Rand zu Rand, bevor dir eine Mauer im Weg steht. Gegen Freunde oder gegen den Computer.'}];
+const $=i=>document.getElementById(i),N=SPIELE.length,HOCH=matchMedia('(max-aspect-ratio:1/1)'),RUHE=matchMedia('(prefers-reduced-motion:reduce)');
+SPIELE.forEach(s=>{if(s.logo)new Image().src=s.logo[0]});
+let i=0,k=0;const nav=document.querySelector('nav'),name=s=>s.z.join(' ');
+$('filme').innerHTML=SPIELE.map(()=>'<div class="film"><video muted loop playsinline preload="none" tabindex="-1"></video></div>').join('');
+nav.innerHTML=SPIELE.map(s=>`<button aria-label="${name(s)}"><i style="background-image:url(${s.id}-klein.jpg)"></i></button>`).join('');
+const F=[...document.querySelectorAll('.film')],V=F.map(f=>f.firstChild),B=[...nav.children];
+const quelle=n=>{const a=SPIELE[n].id+(HOCH.matches?'-hoch':'-quer');if(V[n].dataset.q!==a){V[n].dataset.q=a;V[n].classList.remove('da');F[n].style.backgroundImage=`url(${a}.jpg)`;V[n].src=a+'.mp4'}};
+V.forEach((v,n)=>{v.muted=true;v.addEventListener('playing',()=>{v.classList.add('da');if(n===i)for(let m=0;m<N;m++)if(m!==i){quelle(m);V[m].preload='auto'}})});
+const spiel=()=>{if(RUHE.matches||document.hidden)return;const p=V[i].play();if(p)p.catch(()=>{})};
+function zeig(neu){const s=SPIELE[i];quelle(i);document.documentElement.style.setProperty('--f',s.farbe);$('zahl').textContent=`${i+1} von ${N}`;
+ F.forEach((f,n)=>f.classList.toggle('an',n===i));B.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ $('text').className=neu?(k++%2?'b':'a'):'';$('text').innerHTML=`<h2>${s.logo?`<img src="${s.logo[0]}" width="${s.logo[1]}" height="${s.logo[2]}" style="--r:${s.logo[1]/s.logo[2]}" alt="${name(s)}">`:s.z.map(w=>`<span>${w}</span>`).join('')}</h2><p>${s.text}</p><a href="${s.url}" target="_blank" rel="noopener">Spielen</a>`;
+ try{if(V[i].readyState)V[i].currentTime=0}catch(e){}spiel();const j=i;setTimeout(()=>V.forEach((v,n)=>{if(n!==i&&j===i)v.pause()}),1200);
+}
+const go=n=>{n=(n+N)%N;if(n!==i){i=n;zeig(true)}};
+B.forEach((b,n)=>b.onclick=()=>go(n));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+let x0=null,y0=0;$('buehne').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+$('buehne').addEventListener('touchend',e=>{spiel();if(x0===null)return;const t=e.changedTouches[0],x=t.clientX-x0,y=t.clientY-y0;x0=null;if(Math.abs(x)>50&&Math.abs(x)>1.5*Math.abs(y))go(i+(x<0?1:-1))},{passive:true});
+HOCH.addEventListener('change',()=>{V.forEach((v,n)=>{if(v.dataset.q)quelle(n)});spiel()});
+RUHE.addEventListener('change',()=>RUHE.matches?V.forEach(v=>v.pause()):spiel());
+document.addEventListener('visibilitychange',()=>document.hidden?V[i].pause():spiel());
+
+zeig(false);
+}
+</script><script>addEventListener('load',()=>setTimeout(()=>fetch('/holen.php').catch(()=>{}),4000)) // Server schaut nach neuer Version</script>
+</body></html>
