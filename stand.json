@@ -1,6 +1,6 @@
 {
- "version": "2026-12-29 19:40 UTC, Alle fünf Spiele auf spgames",
- "commit": "87b46004b25966986040ff6de0ed7bf7521a6909",
+ "version": "2026-12-29 21:39 UTC, TAK: Raumliste, Englisch, ruhiges B",
+ "commit": "48f51bd520a97734f2de84a750660c0f712cd1c8",
  "dateien": {
   "index.html": {
    "sha256": "770eb8509be16848320cd64ef683dd80550ef0e73e548f2fcad8ba9c805a5f91",
@@ -239,8 +239,8 @@
    "bytes": 76942
   },
   "tak/index.html": {
-   "sha256": "d1e19309e9543d7c9da6722ac9b15a278dad46e32174f80685b7c43f86f933a7",
-   "bytes": 23772
+   "sha256": "aab743981136c1a77eda41c5763672a58b60fe0657d583cc23a190c4e7174656",
+   "bytes": 26349
   },
   "tak/ki.js": {
    "sha256": "4272d0b36248a16a4af11330f5a046bce28cfd885bedc3777b378bfe80304689",
@@ -271,28 +271,32 @@
    "bytes": 40682
   },
   "tak/netz.js": {
-   "sha256": "0321e9253447bc1599e3fc8687f1e799310879e45b2f0966a44070ad26e9c10c",
-   "bytes": 10439
+   "sha256": "038e8d0696c2d5eb1f65d46c1fd457dc1b831ee1fb0fb00aa42ab4e1ad48ad49",
+   "bytes": 15070
   },
   "tak/regeln.js": {
-   "sha256": "612d27c65cc50eb30eb820bdce6a84b485d72feb81aa6736aa266c5bfdc55604",
-   "bytes": 4957
+   "sha256": "da6d69741083b504500e45c27a47b447d265fbd2562bbeecbd49f5425221470d",
+   "bytes": 5390
   },
   "tak/server.js": {
    "sha256": "a9f5d9e917da0f93525917d63eac303ca761aabbcace7fcf0398d65e0c4630ee",
    "bytes": 3895
   },
   "tak/spiel.js": {
-   "sha256": "9a23d742afd36116a38f00906b8ce84f9aec986046412536b6451cf5ff1a8ceb",
-   "bytes": 67694
+   "sha256": "a0ea1a75b35219daf30bbc29a1e13e0f002c725ee583d9487386c5af9af59297",
+   "bytes": 75879
+  },
+  "tak/sprache.js": {
+   "sha256": "7f15ba8ada6cb07cccb720c98bbc7b0a579d22f815b784eecea8ba0261c08b17",
+   "bytes": 29198
   },
   "tak/stellung.js": {
    "sha256": "2f9141ee7c2b9ad7f6d72382de1bbfb2c590f3353be5970dcad0d04e39dcaa26",
    "bytes": 957
   },
   "tak/szene.js": {
-   "sha256": "78e506982b98a0ef4f041d56ad38913e79b23e4d16c070d806d0946650eec504",
-   "bytes": 24612
+   "sha256": "bdbb6d651c33fb3f7e2beaa19d0493e409cdc9e0ffb2d5cec19a972aeb147158",
+   "bytes": 27989
   },
   "tak/vorschau.jpg": {
    "sha256": "ec68b9d7017c07cd0fda878b72cfddff35bf8eb0d76746d699a8258b14889928",
