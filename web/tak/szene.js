@@ -101,9 +101,11 @@ float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 void main(){vec2 s=v*2.-1.;vec3 d=normalize(Bx*s.x+By*s.y-Bz);vec3 c=mix(vec3(.15,.19,.07),umw(d,.75)*.62,smoothstep(0.,.35,d.y));vec2 a=vec2(atan(d.x,-d.z),asin(d.y));
  for(int L=0;L<3;L++){float g=5.+float(L)*3.;vec2 p=a*g+float(L)*7.3,i=floor(p);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 k=i+vec2(x,y);float h=hs(k);if(h>.62)continue;vec2 m=k+vec2(hs(k+3.),hs(k+9.));float R=.25+.42*hs(k+5.),e=length(p-m);float b=smoothstep(R,R*.90,e)*(.65+.35*smoothstep(R*.5,R,e));c+=b*mix(vec3(.30,.36,.09),vec3(.75,.62,.28),hs(k+1.))*(.30+1.1*h*h)*smoothstep(.0,.16,d.y);}}
  O=vec4(c,1.);}`;
-const ENDE = `in vec2 v;out vec4 O;uniform sampler2D tR,tM;uniform float MIX,ALPHA,ZEIT,HELL;
+const ENDE = `in vec2 v;out vec4 O;uniform sampler2D tR,tM,tD;uniform float MIX,ALPHA,HELL,UD,ROH;
 float h1(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-void main(){vec4 q=mix(texture(tR,v),texture(tM,v),MIX);vec3 c=q.rgb/max(q.a,.001)*HELL;c*=.86;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=clamp(c,0.,1.);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.07);
+// Bewegungsbild + Korrektur D: Wo sich seit dem letzten fertigen Bild nichts geändert hat, bleibt es exakt stehen.
+vec4 sofort(){vec4 a=texture(tR,v);if(UD<.01)return a;vec4 d=texture(tD,v);float l=dot(a.rgb,vec3(.3,.59,.11));return vec4(max(a.rgb+d.rgb*UD*exp(-7.*max(abs(l-d.a)/(d.a+.12)-.02,0.)),0.),a.a);}
+void main(){vec4 q=mix(sofort(),texture(tM,v),MIX);if(ROH>.5){O=q;return;}vec3 c=q.rgb/max(q.a,.001)*HELL;c*=.86;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=clamp(c,0.,1.);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.07);
  c=pow(clamp(c,0.,1.),vec3(1./2.2));if(ALPHA<.5){vec2 u=v-.5;c*=1.-.42*dot(u,u);}c+=(h1(gl_FragCoord.xy)-.5)/140.;O=ALPHA>.5?vec4(clamp(c,0.,1.)*q.a,q.a):vec4(c,1.);}`;
 
 window.Szene = async (cv, {alpha = false, melde = () => {}} = {}) => {
@@ -130,9 +132,9 @@ window.Szene = async (cv, {alpha = false, melde = () => {}} = {}) => {
   const leer = gl.createVertexArray();
   const SG = 1536, schatten = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SG, SG); for (const [a, b] of [['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR], ['WRAP_S', gl.CLAMP_TO_EDGE], ['WRAP_T', gl.CLAMP_TO_EDGE], ['COMPARE_MODE', gl.COMPARE_REF_TO_TEXTURE], ['COMPARE_FUNC', gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + a], b); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); return {t, f} };
   const sS = schatten(), sA = schatten();
-  let W = 0, Hh = 0, zR, zM, zT, tief;
+  let W = 0, Hh = 0, zR, zM, zT, zD, tief; const D_AN = !!HF && !alpha;
   const ziel = z => { if (z) { gl.deleteTexture(z.t); gl.deleteFramebuffer(z.f) } const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, HF ? gl.RGBA16F : gl.RGBA8, W, Hh); for (const a of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + a], gl.NEAREST); for (const a of ['S', 'T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + a], gl.CLAMP_TO_EDGE); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return {t, f} };
-  const groesse = (w, h) => { if (w === W && h === Hh) return; W = cv.width = w; Hh = cv.height = h; zR = ziel(zR); zM = ziel(zM); zT = ziel(zT); if (tief) gl.deleteRenderbuffer(tief); tief = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, tief); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, Hh); for (const z of [zR, zT]) { gl.bindFramebuffer(gl.FRAMEBUFFER, z.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, tief) } n = 0 };
+  let uD = 0, frisch = true; const groesse = (w, h) => { if (w === W && h === Hh) return; W = cv.width = w; Hh = cv.height = h; zR = ziel(zR); zM = ziel(zM); zT = ziel(zT); if (D_AN) zD = ziel(zD); uD = 0; frisch = true; if (tief) gl.deleteRenderbuffer(tief); tief = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, tief); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, Hh); for (const z of D_AN ? [zR, zT, zD] : [zR, zT]) { gl.bindFramebuffer(gl.FRAMEBUFFER, z.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, tief) } n = 0 };
   const SONNE0 = nrm([-.62, .82, .30]); let sonne = SONNE0;
   const S = {netz, lage, gl, teile: [], hl: new Float32Array(25), boden: true, laub: true, hell: 1, max: 96, blende: 0, licht: null,
     kam: {ziel: [0, 0, 0], dreh: 0, neig: .9, abst: 11, bild: .6, scharf: null}, H, R, sonne: v => sonne = v ? nrm(v) : SONNE0};
@@ -157,20 +159,43 @@ window.Szene = async (cv, {alpha = false, melde = () => {}} = {}) => {
     gl.useProgram(PM.p); const u = PM.u; gl.uniform1i(u.N3, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sS.t); gl.uniform1i(u.tS, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, sA.t); gl.uniform1i(u.tA, 2);
     gl.uniformMatrix4fv(u.VP, false, mul(P, V)); gl.uniformMatrix4fv(u.SM, false, sm); gl.uniformMatrix4fv(u.AM, false, am); gl.uniform3fv(u.AUG, A); gl.uniform3fv(u.SD, sd); gl.uniform3fv(u.AD, ad); gl.uniform1f(u.MITTEL, mit ? 1 : 0); gl.uniform1f(u.WEICH, .0045); gl.uniform1f(u.LAUB, S.laub ? 1 : 0); gl.uniform1fv(u.HL, S.hl); { const l = S.licht; gl.uniform1f(u.WK, l ? l.k : 0); gl.uniform1i(u.WN, l ? l.p.length : 0); if (l?.p.length) gl.uniform2fv(u.WG, new Float32Array(l.p.flat())) } male(PM, true);
   }
-  const ende = m => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); gl.disable(gl.DEPTH_TEST); gl.useProgram(PE.p); [[zR.t, 'tR'], [zM.t, 'tM']].forEach(([t, q], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(PE.u[q], i) }); gl.uniform1f(PE.u.MIX, m); gl.uniform1f(PE.u.HELL, S.hell); gl.uniform1f(PE.u.ALPHA, alpha ? 1 : 0); gl.bindVertexArray(leer); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST) };
+  const ende = (m, wohin) => { gl.bindFramebuffer(gl.FRAMEBUFFER, wohin ? wohin.f : null); gl.viewport(0, 0, W, Hh); gl.disable(gl.DEPTH_TEST); gl.useProgram(PE.p); [[zR.t, 'tR'], [zM.t, 'tM'], ...(D_AN ? [[zD.t, 'tD']] : [])].forEach(([t, q], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(PE.u[q], i) }); gl.uniform1f(PE.u.MIX, m); gl.uniform1f(PE.u.UD, D_AN ? uD : 0); gl.uniform1f(PE.u.ROH, wohin ? 1 : 0); gl.uniform1f(PE.u.HELL, S.hell); gl.uniform1f(PE.u.ALPHA, alpha ? 1 : 0); gl.bindVertexArray(leer); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST) };
   const PK = await prog(FSQ, `in vec2 v;out vec4 O;uniform sampler2D t;void main(){O=texture(t,v);}`);
   const dazu = () => { teilbild(zT, n); n++; gl.bindFramebuffer(gl.FRAMEBUFFER, zM.f); gl.viewport(0, 0, W, Hh); gl.disable(gl.DEPTH_TEST); gl.useProgram(PK.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, zT.t); gl.uniform1i(PK.u.t, 0); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / n); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.bindVertexArray(leer); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST) };
   gl.enable(gl.DEPTH_TEST);
+  // ---------- Bildausgabe ohne Flackern ----------
+  // zR Sofortbild, zM gemitteltes feines Bild, zD Unterschied zwischen dem zuletzt Gezeigten und dem Sofortbild (Alpha: Helligkeit des Sofortbilds).
+  // Bewegt sich ein Stein, wird Sofortbild + zD gezeigt. Unveränderte Stellen bleiben so bis aufs Bit gleich.
+  const PD = D_AN ? await prog(FSQ, `in vec2 v;out vec4 O;uniform sampler2D a,b;void main(){vec3 r=texture(b,v).rgb;O=vec4(texture(a,v).rgb-r,dot(r,vec3(.3,.59,.11)));}`) : null;
+  let alt = null, sanft = false; const glatt = t => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
+  const anteil = () => sanft ? glatt((n - 20) / 70) : glatt((n - 10) / 34);
+  const KF = k => [...k.ziel, k.dreh, k.neig, k.abst, k.bild, k.v || 0, k.h || 0], gleichL = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const merke = () => alt = {kam: {...S.kam, ziel: [...S.kam.ziel]}, blende: S.blende, teile: S.teile, hl: S.hl.slice(), licht: S.licht, sonne};
+  S.kamAnders = () => !alt || !gleichL(KF(S.kam), KF(alt.kam)) || S.blende !== alt.blende;
+  const gleich = () => !S.kamAnders() && sonne === alt.sonne && S.licht === alt.licht && gleichL(S.hl, alt.hl) && S.teile.length === alt.teile.length && S.teile.every((t, i) => { const q = alt.teile[i]; return t === q || t.k === q.k && t.mat === q.mat && t.seed === q.seed && (t.glow || 0) === (q.glow || 0) && gleichL(t.m, q.m) });
+  function falte(neuRechnen) { // das gerade Gezeigte festhalten
+    ende(anteil(), zT);
+    if (neuRechnen) { const j = {kam: S.kam, blende: S.blende, teile: S.teile, hl: S.hl, licht: S.licht}; Object.assign(S, {kam: alt.kam, blende: alt.blende, teile: alt.teile, hl: alt.hl, licht: alt.licht}); const h = zR; zR = zD; zD = h; teilbild(zR, -1); Object.assign(S, j) }
+    // zD ist jetzt frei zum Beschreiben, zT enthält das Gezeigte
+    gl.bindFramebuffer(gl.FRAMEBUFFER, zD.f); gl.viewport(0, 0, W, Hh); gl.disable(gl.DEPTH_TEST); gl.useProgram(PD.p); [[zT.t, 'a'], [zR.t, 'b']].forEach(([t, q], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(PD.u[q], i) }); gl.bindVertexArray(leer); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); uD = 1;
+  }
   // Ein Bildschirmbild. ruhig = seit dem letzten Bild hat sich nichts geändert. Liefert false, wenn nichts mehr zu tun ist.
   S.bild = ruhig => {
-    if (!ruhig) { n = 0; teilbild(zR, -1); ende(0); return true }
+    if (!ruhig && !frisch && alt && gleich()) ruhig = true;
+    if (!ruhig || frisch) {
+      if (!D_AN || frisch || !alt) uD = 0; else { if (n > 0 || sanft) falte(sanft); if (S.kamAnders()) uD = uD < .03 ? 0 : uD * .6 }
+      n = 0; sanft = false; frisch = false; teilbild(zR, -1); merke(); ende(0); return true;
+    }
     if (!HF || n >= S.max) return false;
-    dazu(); const t = Math.min(1, n / 28); ende(t * t * (3 - 2 * t)); return true;
+    dazu(); ende(anteil()); return true;
   };
-  S.groesse = groesse; S.neu = () => n = 0;
-  S.foto = (w, h, zahl = 128) => { groesse(w, h); n = 0; while (n < zahl) dazu(); ende(1); return cv.toDataURL(alpha ? 'image/png' : 'image/jpeg', .95) };
+  // Steht das Bild fertig da? Dann darf die Sonne ein Stück weiter: Das neue Bild wird verdeckt gerechnet und langsam übergeblendet.
+  S.fertig = () => D_AN && !frisch && n >= Math.min(S.max, 92);
+  S.sonneSanft = v => { falte(false); sonne = nrm(v); alt.sonne = sonne; n = 0; sanft = true };
+  S.groesse = groesse; S.neu = () => { n = 0; frisch = true };
+  S.foto = (w, h, zahl = 128) => { groesse(w, h); n = 0; while (n < zahl) dazu(); ende(1); frisch = true; return cv.toDataURL(alpha ? 'image/png' : 'image/jpeg', .95) };
   // Sofortbild wie in Bewegung
-  S.sofort = (w, h) => { groesse(w, h); teilbild(zR, -1); ende(0); return cv.toDataURL('image/jpeg', .95) };
+  S.sofort = (w, h) => { groesse(w, h); uD = 0; teilbild(zR, -1); ende(0); frisch = true; return cv.toDataURL('image/jpeg', .95) };
   S.strahl = (x, y) => { const k = S.kam, V = blick(auge(k), k.ziel), t = Math.tan(k.bild / 2), a = (x * 2 - 1 + (k.h || 0)) * t * W / Hh, b = (1 - y * 2 + (k.v || 0)) * t; return {o: auge(k), d: nrm([V[0] * a + V[1] * b - V[2], V[4] * a + V[5] * b - V[6], V[8] * a + V[9] * b - V[10]])} };
   // Punkt im Raum -> Bildschirm (0..1, ohne Verschiebung v)
   S.proj = (p, k = S.kam, as = W / Hh) => { const V = blick(auge(k), k.ziel), q = [0, 1, 2].map(i => V[i] * p[0] + V[i + 4] * p[1] + V[i + 8] * p[2] + V[i + 12]), t = Math.tan(k.bild / 2); return [.5 + q[0] / -q[2] / t / as / 2, .5 - q[1] / -q[2] / t / 2] };

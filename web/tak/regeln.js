@@ -35,9 +35,12 @@ function ergebnis(z, zog) {
 }
 
 // Führt einen Zug aus. Liefert die neue Stellung oder null, wenn der Zug nicht erlaubt ist.
+// Ohne Stein: "R0" gibt auf. "W0" schließt den Raum (läuft die Partie, gilt das als Aufgabe). "X0" bricht ab, weil der Gegner nicht mehr zieht.
 function zug(z, t) {
+  const o = /^([RWX])([01])$/.exec(t);
+  if (o) { const c = +o[2], n = {...z, mehr: (z.mehr || 0) + 1}; if (o[1] !== 'R') { if (z.zu !== undefined) return null; n.zu = c } if (z.res) return o[1] === 'W' ? n : null;
+    if (o[1] === 'X') { if (dran(z) === c) return null; n.res = {sieger: -1, wie: 'abbruch'} } else n.res = {sieger: 1 - c, wie: 'aufgabe'}; return n }
   if (z.res) return null;
-  if (/^R[01]$/.test(t)) return {...z, res: {sieger: 1 - t[1], wie: 'aufgabe'}};
   const f = dran(z), n = {b: z.b.slice(), r: z.r.map(r => r.slice()), ply: z.ply + 1, res: null};
   let m = /^([SC]?)([a-e][1-5])$/.exec(t);
   if (m) {

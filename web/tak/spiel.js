@@ -3,9 +3,9 @@
 const $ = i => document.getElementById(i), cv = $('c'), LINK = 'https://spgames.file-co.de/tak/'; // Adresse dieser Seite
 const lies = k => { try { return localStorage.getItem(k) } catch { return null } }, merk = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
 const T = TAK, ruhe = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e };
-let S; const TX = ['', 'Der Kalkstein wird geschnitten', 'Der Basalt wird poliert', 'Die Sonne sucht ihren Weg durchs Laub', 'Die Steine werden gezählt'];
+let S; const TX = ['', _t('Der Kalkstein wird geschnitten'), _t('Der Basalt wird poliert'), _t('Die Sonne sucht ihren Weg durchs Laub'), _t('Die Steine werden gezählt')];
 try { S = await Szene(cv, {melde: async i => { LADE(TX[i], i * 20); await new Promise(r => setTimeout(r, 30)) }}) }
-catch (e) { console.error(e); $('msg').textContent = e.message === 'webgl' ? 'Dieser Browser kann kein WebGL 2. Bitte Safari oder Chrome aktualisieren.' : 'Die Grafik konnte nicht starten. Bitte die Seite neu laden.'; return }
+catch (e) { console.error(e); $('msg').textContent = e.message === 'webgl' ? _t('Dieser Browser kann kein WebGL 2. Bitte Safari oder Chrome aktualisieren.') : _t('Die Grafik konnte nicht starten. Bitte die Seite neu laden.'); return }
 
 // ---------- Ton ----------
 let au = null, tonAn = lies('tak-ton') !== '0';
@@ -71,16 +71,16 @@ function brett(neu) { druck = null; splitter = []; stoss = 0; spurWeg(); endeWeg
 function ziehe(t) { // einen gültigen Zug auf dem Brett nachvollziehen
   const v = z, n = T.zug(z, t); if (!n) return false; const m = /^([1-5])([a-e][1-5])([-+<>])([1-5]+)$/.exec(t); let d = .36;
   if (m) { let i = T.feld(m[2]); const hand = ids[i].splice(-m[1]); letzte = [i]; for (const k of m[4]) { i = T.weiter(i, T.DIR[m[3]]); ids[i].push(...hand.splice(0, k)); letzte.push(i) } d = .42 }
-  else if (t[0] !== 'R') { const i = T.feld(t.replace(/^[SC]/, '')); ids[i] = [wahl?.t === 'leg' && geist && wahl.f === i ? geist : stein(n.b[i][0])]; letzte = [i] }
+  else if (!/^[RWX]/.test(t)) { const i = T.feld(t.replace(/^[SC]/, '')); ids[i] = [wahl?.t === 'leg' && geist && wahl.f === i ? geist : stein(n.b[i][0])]; letzte = [i] }
   let platt = null; n.b.forEach((s, i) => s.forEach((p, h) => { const e = ids[i][h]; if (e.p !== p) platt = [e, ids[i][h + 1], h]; e.p = p }));
   const war = !!wahl; wahl = null; vorschau = null; z = n; ordne(d); if (platt) ruhe ? (klack(.6, .8), klack(.45, .7, .08)) : druckAn(...platt);
-  if (t[0] !== 'R') (m ? [...m[4]].slice(platt ? 1 : 0) : [1]).forEach((_, i) => klack((v.ply & 1 ? .82 : 1), .5, (war ? .02 : d * .85) + i * .07)); return true;
+  if (!/^[RWX]/.test(t)) (m ? [...m[4]].slice(platt ? 1 : 0) : [1]).forEach((_, i) => klack((v.ply & 1 ? .82 : 1), .5, (war ? .02 : d * .85) + i * .07)); return true;
 }
 
 // ---------- Sonne ----------
 // Mit jedem Zug wandert sie ein kleines Stück weiter. Nur dann, damit das Bild beim Nachdenken ganz ruhig steht.
 let sonne = 0; const sonnenZiel = () => modus === 'lokal' && !schau || modus === 'ki' || modus === 'netz' ? Math.min(46, z.ply * 1.15) - 8 : 0;
-const sonneSetzen = () => { const w = (154 + sonne) * Math.PI / 180; S.sonne([Math.cos(w) * .69, .82, Math.sin(w) * .69]) };
+const sonneSetzen = sanft => { const w = (154 + sonne) * Math.PI / 180; S[sanft ? 'sonneSanft' : 'sonne']([Math.cos(w) * .69, .82, Math.sin(w) * .69]) };
 
 // ---------- Kamera ----------
 const K = S.kam; let kam = null, spielKam = null, orb = {d: 0, n: 0, z: 1}, siegT = 0;
@@ -110,7 +110,7 @@ function schritt(jetzt) {
   const dt = Math.min(.05, (jetzt - T0) / 1000); T0 = jetzt; let weg = anim; anim = false;
   if (kam && kam.t < 1) { kam.t = Math.min(1, kam.t + dt / kam.d); const e = kam.t < .5 ? 4 * kam.t ** 3 : 1 - (-2 * kam.t + 2) ** 3 / 2, a = kam.von, b = kam.nach, m = (x, y) => x + (y - x) * e; kam.jetzt = {ziel: a.ziel.map((x, i) => m(x, b.ziel[i])), dreh: m(a.dreh, b.dreh), neig: m(a.neig, b.neig), abst: m(a.abst, b.abst), bild: m(a.bild, b.bild), v: m(a.v, b.v), h: m(a.h || 0, b.h || 0), bl: m(a.bl || 0, b.bl || 0)}; weg = true }
   if (kam) { const k = kam.jetzt, sp = modus !== 'menu'; Object.assign(K, k, sp ? {dreh: k.dreh + orb.d, neig: Math.max(.3, Math.min(1.5, k.neig + orb.n)), abst: k.abst * orb.z} : {}); S.blende = k.bl || 0; K.scharf = null }
-  { const q = sonnenZiel(), d = q - sonne; if (d) { sonne = ruhe || Math.abs(d) < .02 ? q : sonne + d * (1 - Math.exp(-dt * 2.4)); sonneSetzen(); weg = true } }
+  { const q = sonnenZiel(), d = q - sonne; if (d) { if (kam && kam.t < 1 || Math.abs(d) > 12) { sonne = ruhe || Math.abs(d) < .02 ? q : sonne + d * (1 - Math.exp(-dt * 2.4)); sonneSetzen(); weg = true } else if (S.fertig()) { sonne += Math.max(-2, Math.min(2, d)); sonneSetzen(true) } } }
   if (druck) { druckSchritt(dt); weg = true }
   if (stoss) { stoss = stoss < .02 ? 0 : stoss * Math.exp(-dt * 9); K.abst *= 1 - .022 * stoss * Math.cos((1 - stoss) * 14); weg = true }
   S.teile = steine.map(e => {
@@ -120,10 +120,10 @@ function schritt(jetzt) {
   if (siegT) siegT = 0;
   if (weg && (modus === 'lehre' || modus === 'analyse')) randMal();
   if (spur && modus !== 'menu') { if (spur.P ? !spur.aus : jetzt - spur.t < 3400) weg = true; if (weg || !spur.P) spurMal(jetzt) }
-  if (weg) { if (voll && guete < 1) { voll = false; mass() } S.bild(false); if (jetzt - ZP < 200) { lahm = lahm * .9 + (jetzt - ZP) * .1; if (lahm > 34 && guete > .55) { guete *= .8; lahm = 16; voll = false; mass() } } ZP = jetzt } else if (!voll) { voll = true; mass(); S.bild(false) } else S.bild(true);
+  const fahrt = weg && !stoss && S.kamAnders(); if (fahrt) { if (voll && guete < 1) { voll = false; mass() } S.bild(false); if (jetzt - ZP < 200) { lahm = lahm * .9 + (jetzt - ZP) * .1; if (lahm > 34 && guete > .55) { guete *= .8; lahm = 16; voll = false; mass() } } ZP = jetzt } else if (!voll) { voll = true; mass(); S.bild(false) } else S.bild(!weg);
 }
 const schleife = j => { schritt(j); requestAnimationFrame(schleife) };
-addEventListener('resize', () => { voll = true; mass(); anim = true; if (modus === 'menu') flug(menuKam(akaAn ? 'lehre' : gewaehlt ? seite : 'duell'), .01); else { const a = orb; spielBlick(true); orb = a } });
+addEventListener('resize', () => { voll = true; mass(); anim = true; if (modus === 'menu') raumBox(false); if (modus === 'menu') flug(menuKam(akaAn ? 'lehre' : gewaehlt ? seite : 'duell'), .01); else { const a = orb; spielBlick(true); orb = a } });
 
 // ---------- Siegesspur ----------
 // Bei einer Straße wandert Sonnenlicht von Rand zu Rand, der Rest des Bretts liegt im Schatten; sonst Nummern auf allen gezählten flachen Steinen
@@ -166,7 +166,7 @@ function tipp(i) {
     if (n) { wahl.d = n[0]; wahl.ab.push(1); klack(1, .3, .2) }
     else if (wahl.ab.length && i === ort() && handRest() && T.art(T.oben(z.b[i]) ?? 0) !== 1) { wahl.ab[wahl.ab.length - 1]++; klack(1, .3, .2) }
     else if (i === wahl.f && !wahl.ab.length) { if (--wahl.n < 1) wahl = null }
-    else if (!wahl.ab.length) { wahl = null; return tipp(i) } else return toast('', 'Nur geradeaus weiter, oder „Abbrechen“');
+    else if (!wahl.ab.length) { wahl = null; return tipp(i) } else return toast('', _t('Nur geradeaus weiter, oder „Abbrechen“'));
   } else if (!s.length) {
     if (z.ply < 2) artWahl = 0; else if (!v[artWahl === 2 ? 1 : 0]) artWahl = v[0] ? 0 : 2;
     if (wahl?.f === i) return; wahl = {t: 'leg', f: i, k: artWahl};
@@ -199,99 +199,99 @@ function treffer(x, y) { // Strahl gegen die Stapel, sonst gegen die Brettfläch
 // ---------- Leisten ----------
 const FORM = [f => f ? '<path d="M8 6h16l7 10-7 10H8L1 16z"' : '<rect x="4" y="4" width="24" height="24" rx="4"', f => f ? '<path d="M12 4h8l3 4v16l-3 4h-8l-3-4V8z"' : '<rect x="10" y="3" width="12" height="26" rx="3"', f => f ? '<path d="M16 3a6 6 0 0 1 3.4 11c.6 4 1.600 6 5.600 9v6H7v-6c4-3 5-5 5.600-9A6 6 0 0 1 16 3z"' : '<path d="M16 2l5 6 2 13h4v8H5v-8h4l2-13z"'];
 const bildchen = (f, a) => `<svg viewBox="0 0 32 32" aria-hidden="true">${FORM[a](f)} fill="${f ? '#2b3036' : '#efe4cd'}" stroke="${f ? '#9aa0a6' : '#8b7850'}" stroke-width="1.6"/></svg>`;
-const NAMEN = () => modus === 'netz' ? [0, 1].map(f => f === meine() ? NETZ.meinName() || 'Du' : NETZ.platz ? NETZ.gegner?.n || (NETZ.st?.b ? lies('tak-gegner') || 'Gegner' : 'Noch frei') : f ? 'Dunkel' : 'Hell') : modus === 'ki' ? [0, 1].map(f => f === ki.f ? NETZ.meinName() || 'Du' : 'Computer') : modus === 'analyse' ? [0, 1].map(f => f === an.f ? 'Du' : an.g) : modus === 'lehre' ? ['Du', 'Dunkel'] : ['Hell', 'Dunkel'];
+const NAMEN = () => modus === 'netz' ? [0, 1].map(f => f === meine() ? NETZ.meinName() || _t('Du') : NETZ.platz ? NETZ.gegner?.n || (NETZ.st?.b ? NETZ.raumName() || _t('Gegner') : _t('Noch frei')) : f ? _t('Dunkel') : _t('Hell')) : modus === 'ki' ? [0, 1].map(f => f === ki.f ? NETZ.meinName() || _t('Du') : 'Computer') : modus === 'analyse' ? [0, 1].map(f => f === an.f ? _t('Du') : _w(an.g)) : modus === 'lehre' ? [_t('Du'), _t('Dunkel')] : [_t('Hell'), _t('Dunkel')];
 const med = a => { const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : Math.round((s[h - 1] + s[h]) / 2) };
 function hud() {
   if (modus === 'menu') return; const nm = NAMEN(), f = T.dran(z), an = amZug();
-  [0, 1].forEach(i => { const e = $('s' + i); e.className = 'sp' + (!z.res && f === i ? ' dran' : ''); e.innerHTML = bildchen(i, 0) + '<b></b><small></small>'; const b = e.querySelector('b'); b.textContent = nm[i]; if (modus === 'netz' && NETZ.platz && i !== meine()) b.append(el('i', {className: NETZ.gegner?.da ? 'da' : ''})); e.querySelector('small').textContent = `${z.r[i][0]}+${z.r[i][1]}, ${T.flach(z.b, i)} flach` });
+  [0, 1].forEach(i => { const e = $('s' + i); e.className = 'sp' + (!z.res && f === i ? ' dran' : ''); e.innerHTML = bildchen(i, 0) + '<b></b><small></small>'; const b = e.querySelector('b'); b.textContent = nm[i]; if (modus === 'netz' && NETZ.platz && i !== meine()) b.append(el('i', {className: NETZ.gegner?.da ? 'da' : ''})); e.querySelector('small').textContent = _t('{0}+{1}, {2} flach', z.r[i][0], z.r[i][1], T.flach(z.b, i)) });
   const lf = legFarbe(), v = z.r[lf];
   $('arten').hidden = !an || wahl?.t === 'stapel'; $('tun').hidden = !wahl;
-  $('arten').replaceChildren(...['Flach', 'Mauer', 'Schluss­stein'].map((t, a) => { const b = el('button', {type: 'button'}); b.innerHTML = bildchen(lf, a) + `<span>${t}<small>${a === 2 ? v[1] : a ? 'steht' : 'liegt'}</small></span>`; b.setAttribute('aria-pressed', artWahl === a); b.disabled = (z.ply < 2 && a > 0) || !v[a === 2 ? 1 : 0]; b.onclick = () => { artWahl = a; if (wahl?.t === 'leg') wahl.k = a; nach() }; return b }));
+  $('arten').replaceChildren(...[_t('Flach'), _t('Mauer'), _t('Schluss­stein')].map((t, a) => { const b = el('button', {type: 'button'}); b.innerHTML = bildchen(lf, a) + `<span>${t}<small>${a === 2 ? v[1] : a ? _t('steht') : _t('liegt')}</small></span>`; b.setAttribute('aria-pressed', artWahl === a); b.disabled = (z.ply < 2 && a > 0) || !v[a === 2 ? 1 : 0]; b.onclick = () => { artWahl = a; if (wahl?.t === 'leg') wahl.k = a; nach() }; return b }));
   $('rest').hidden = !(wahl?.t === 'stapel' && wahl.ab.length && handRest() > 0); $('ok').disabled = !fertig();
   let h = '';
   document.body.classList.toggle('ana', modus === 'analyse');
-  if (modus === 'analyse') h = ''; else if (schau) h = 'Vorführung'; else if (z.res) h = '';
-  else if (modus === 'netz' && NETZ.platz && !NETZ.st?.b) h = 'Warte auf den zweiten Spieler. Code: ' + NETZ.code;
-  else if (modus === 'ki' && !an) h = 'Computer (' + ki.s + ') denkt nach …';
-  else if (modus === 'lehre' && !an) h = le.fertig ? '' : le.halt ? '' : 'Dunkel antwortet …';
-  else if (!an) h = (NETZ.platz ? '' : 'Du schaust zu. ') + nm[f] + ' ist am Zug';
-  else if (wahl?.t === 'stapel') { const r = handRest(); h = !r ? 'Passt der Zug so?' : !wahl.ab.length ? `${r} ${r > 1 ? 'Steine' : 'Stein'} in der Hand. Tippe auf ein leuchtendes Nachbarfeld${wahl.n > 1 ? ', oder nochmals auf den Stapel für einen weniger' : ''}.` : `Noch ${r} in der Hand. Gleiches Feld: einer mehr. Nächstes Feld: weiter.` }
-  else if (wahl) h = 'Passt der Zug so?';
-  else if (modus === 'lehre') h = 'Tippe auf ein Feld oder einen eigenen Stapel'; else h = z.ply < 2 ? (modus === 'lokal' ? nm[f] + ' beginnt mit einem Stein des Gegners' : 'Dein erster Zug: Leg einen Stein deines Gegners') : (modus === 'lokal' ? nm[f] + ' ist am Zug' : 'Du bist am Zug') + ': Feld oder eigenen Stapel antippen';
+  if (modus === 'analyse') h = ''; else if (schau) h = _t('Vorführung'); else if (z.res) h = '';
+  else if (modus === 'netz' && NETZ.platz && !NETZ.st?.b) h = _t('Warte auf den zweiten Spieler. Code: ') + NETZ.code;
+  else if (modus === 'ki' && !an) h = _t('Computer ({0}) denkt nach …', _w(ki.s));
+  else if (modus === 'lehre' && !an) h = le.fertig ? '' : le.halt ? '' : _t('Dunkel antwortet …');
+  else if (!an) h = (NETZ.platz ? '' : _t('Du schaust zu. ')) + nm[f] + _t(' ist am Zug');
+  else if (wahl?.t === 'stapel') { const r = handRest(); h = !r ? _t('Passt der Zug so?') : !wahl.ab.length ? _t('{0} {1} in der Hand. Tippe auf ein leuchtendes Nachbarfeld{2}.', r, r > 1 ? _t('Steine') : _t('Stein'), wahl.n > 1 ? _t(', oder nochmals auf den Stapel für einen weniger') : '') : _t('Noch {0} in der Hand. Gleiches Feld: einer mehr. Nächstes Feld: weiter.', r) }
+  else if (wahl) h = _t('Passt der Zug so?');
+  else if (modus === 'lehre') h = _t('Tippe auf ein Feld oder einen eigenen Stapel'); else h = z.ply < 2 ? (modus === 'lokal' ? nm[f] + _t(' beginnt mit einem Stein des Gegners') : _t('Dein erster Zug: Leg einen Stein deines Gegners')) : (modus === 'lokal' ? nm[f] + _t(' ist am Zug') : _t('Du bist am Zug')) + _t(':\nFeld oder eigenen Stapel antippen');
   document.body.classList.toggle('lehrt', modus === 'lehre'); if (modus === 'lehre') lehrHud();
-  $('zur').hidden = !an || !!wahl || !zurueckN(); { const fort = modus === 'netz' && NETZ.platz && NETZ.st?.b && !an && !z.res && wegSeit && performance.now() - wegSeit > 2400; $('ruf').hidden = !fort; if (fort) $('ruf').href = 'https://wa.me/?text=' + encodeURIComponent(`Du bist am Zug bei TAK! Raumcode: ${NETZ.code}\n${LINK}#raum-${NETZ.code.toLowerCase()}`); if (fort) h = nm[f] + ' hat TAK gerade nicht offen' }
+  $('zur').hidden = !an || !!wahl || !zurueckN(); { const fort = modus === 'netz' && NETZ.platz && NETZ.st?.b && !an && !z.res && wegSeit && performance.now() - wegSeit > 2400; $('ruf').hidden = !fort; if (fort) $('ruf').href = 'https://wa.me/?text=' + encodeURIComponent(_t('Du bist am Zug bei TAK! Raumcode: {0}', NETZ.code) + `\n${LINK}#raum-${NETZ.code.toLowerCase()}`); if (fort) h = nm[f] + _t(' hat TAK gerade nicht offen') }
   $('hinw').hidden = !h; $('hinw').textContent = h;
-  const N = $('netz'); N.hidden = modus !== 'netz'; if (!N.hidden) { N.textContent = (NETZ.live ? 'Verbunden' : 'Verbindung unterbrochen') + ', Raum ' + NETZ.code }
+  const N = $('netz'); N.hidden = modus !== 'netz'; if (!N.hidden) { N.textContent = (NETZ.live ? _t('Verbunden') : _t('Verbindung unterbrochen')) + _t(', Raum ') + NETZ.code }
   if (modus === 'analyse') return void (anim = true);
   S.hl.fill(0); if (modus !== 'menu') { letzte.forEach(i => S.hl[i] = 1); if (wahl) letzte.forEach(i => S.hl[i] = 0); naechste().forEach(([, j]) => S.hl[j] = 2); if (wahl?.t === 'stapel' && !wahl.ab.length) S.hl[wahl.f] = 1; if (rat >= 0) S.hl[rat] = 2 } anim = true;
 }
-let stT; function zeigStapel(i) { const s = z.b[i], b = $('stapel'); clearTimeout(stT); b.hidden = s.length < 2; if (b.hidden) return; b.replaceChildren(el('span', {textContent: `${T.name(i)}: ${s.length} Steine`}), ...[...s].reverse().map(p => el('div', {className: (p & 1 ? 'd ' : '') + ['', 'm', 'c'][p >> 1]}))); stT = setTimeout(() => b.hidden = true, 5000) }
+let stT; function zeigStapel(i) { const s = z.b[i], b = $('stapel'); clearTimeout(stT); b.hidden = s.length < 2; if (b.hidden) return; b.replaceChildren(el('span', {textContent: _t('{0}: {1} Steine', T.name(i), s.length)}), ...[...s].reverse().map(p => el('div', {className: (p & 1 ? 'd ' : '') + ['', 'm', 'c'][p >> 1]}))); stT = setTimeout(() => b.hidden = true, 5000) }
 let toT; function toast(t, k = '', ms = 1900) { const e = $('toast'); e.replaceChildren(t, el('small', {textContent: k})); e.style.opacity = 1; clearTimeout(toT); toT = setTimeout(() => e.style.opacity = 0, ms) }
 
 function gezogen(t) {
   if (modus === 'lehre') return pruefe(t);
   hud(); if (z.res) { const z0 = z, los = () => { if (z !== z0 || modus === 'menu') return; druck ? setTimeout(los, 50) : sieg() }; return los() } if (modus === 'ki') kiZug(); const f = 1 - T.dran(z);
-  if (t && T.tak(z, f)) { toast('Tak!', NAMEN()[f] + ' droht mit einer fertigen Straße'); klang([523, 784]) }
+  if (t && T.tak(z, f)) { toast('Tak!', NAMEN()[f] + _t(' droht mit einer fertigen Straße')); klang([523, 784]) }
 }
 let siegTimer;
 function sieg() {
   if (!schau && (modus === 'ki' || modus === 'netz' && NETZ.platz)) merkePartie(z.res); const r = z.res, nm = NAMEN(), ich = (modus === 'netz' && NETZ.platz) || modus === 'ki' ? r.sieger === meine() : null; clearTimeout(siegTimer); hud();
   if (r.weg) { siegT = performance.now(); r.weg.forEach((_, i) => klack(1.1 + i * .08, .45, .35 + druckRest() / 1000 + i * SCHRITT)) }
   if (r.sieger >= 0) setTimeout(() => klang(ich === false ? [392, 330, 262] : [523, 659, 784, 1047]), r.weg ? 1000 : 300);
-  const ti = r.sieger < 0 ? 'Unentschieden' : ich === true ? 'Du gewinnst' : nm[r.sieger] + ' gewinnt', hat = i => nm[i] === 'Du' ? 'du hast' : nm[i] === 'Computer' ? 'der Computer hat' : nm[i] + ' hat', gr = t => t[0].toUpperCase() + t.slice(1), leer = z.r.findIndex(x => !(x[0] + x[1]));
-  const wie = r.wie === 'strasse' ? 'Die Straße steht von Rand zu Rand.' : r.wie === 'aufgabe' ? gr(hat(1 - r.sieger)) + ' aufgegeben.' : `Niemand hat eine Straße und ${leer < 0 ? 'das Brett ist voll' : hat(leer) + ' keine Steine mehr'}. Es zählen die flachen Steine: ${nm[0]} ${r.punkte[0]}, ${nm[1]} ${r.punkte[1]}.`;
+  const ti = r.wie === 'abbruch' ? _t('Partie abgebrochen') : r.sieger < 0 ? _t('Unentschieden') : ich === true ? _t('Du gewinnst') : nm[r.sieger] + _t(' gewinnt'), hat = i => nm[i] === _t('Du') ? _t('du hast') : nm[i] === 'Computer' ? _t('der Computer hat') : nm[i] + _t(' hat'), gr = t => t[0].toUpperCase() + t.slice(1), leer = z.r.findIndex(x => !(x[0] + x[1]));
+  const wie = r.wie === 'strasse' ? _t('Die Straße steht von Rand zu Rand.') : r.wie === 'aufgabe' ? gr(hat(1 - r.sieger)) + _t(' aufgegeben.') : r.wie === 'abbruch' ? _t('{0}: 7 Tage kein Zug. Niemand verliert.', nm[1 - z.zu]) : _t('Niemand hat eine Straße und {0}. Es zählen die flachen Steine: {1} {2}, {3} {4}.', leer < 0 ? _t('das Brett ist voll') : hat(leer) + _t(' keine Steine mehr'), nm[0], r.punkte[0], nm[1], r.punkte[1]);
   spurAn(); toast(ti, '', r.weg ? 2300 : 1900); if (schau) { siegTimer = setTimeout(() => geheim(), 4600); return }
   siegTimer = setTimeout(() => { if (!z.res || modus === 'menu') return; const b = [];
-    if (modus === 'lokal') b.push(['Neue Partie', lokalNeu]); else if (modus === 'ki') { b.push(['Revanche', () => kiNeu(ki.s, 1 - ki.f)]); const n = {leicht: 'mittel', mittel: 'schwer'}[ki.s]; if (n && ich) b.push(['Weiter mit ' + n, () => kiNeu(n, 1 - ki.f)]) } else if (NETZ.platz) b.push([revText(), () => { NETZ.revanche(); revK() }, 'rev']);
-    if ((modus === 'ki' || modus === 'netz' && NETZ.platz) && letztePartie() && z.ply > 6) b.push(['Partie besprechen', () => { const a = letztePartie(); if (modus === 'netz') NETZ.verlassen(); besprechen(a) }]);
-    if (zurueckN()) b.push(['Zug zurücknehmen', zurueck]);
-    b.push(['Menü', insMenu]); const tippT = ich === false ? warum(r) : ''; if (rat >= 0) S.hl[rat] = 2; $('ende').replaceChildren(el('h2', {textContent: ti}), el('p', {textContent: wie}), ...(tippT ? [el('p', {className: 'rat', textContent: tippT})] : []), el('div', {className: 'row'}, ...b.map(([t, f, c], i) => el('button', {type: 'button', textContent: t, onclick: f, className: (i ? '' : 'haupt ') + (c || '')})))); $('ende').hidden = false; revK(); const o = orb; spielBlick(); orb = o; anim = true }, r.weg ? 2300 : 1900);
+    if (modus === 'lokal') b.push([_t('Neue Partie'), lokalNeu]); else if (modus === 'ki') { b.push([_t('Revanche'), () => kiNeu(ki.s, 1 - ki.f)]); const n = {leicht: 'mittel', mittel: 'schwer'}[ki.s]; if (n && ich) b.push([_t('Weiter mit ') + _w(n), () => kiNeu(n, 1 - ki.f)]) } else if (NETZ.platz && !NETZ.zu) b.push([revText(), () => { NETZ.revanche(); revK() }, 'rev']);
+    if ((modus === 'ki' || modus === 'netz' && NETZ.platz) && letztePartie() && z.ply > 6) b.push([_t('Partie besprechen'), () => { const a = letztePartie(); if (modus === 'netz') NETZ.verlassen(); besprechen(a) }]);
+    if (zurueckN()) b.push([_t('Zug zurücknehmen'), zurueck]);
+    b.push([_t('Menü'), insMenu]); const tippT = ich === false ? warum(r) : ''; if (rat >= 0) S.hl[rat] = 2; $('ende').replaceChildren(el('h2', {textContent: ti}), el('p', {textContent: wie + (z.zu !== undefined ? ' ' + _t('Der Raum ist geschlossen.') : '')}), ...(tippT ? [el('p', {className: 'rat', textContent: tippT})] : []), el('div', {className: 'row'}, ...b.map(([t, f, c], i) => el('button', {type: 'button', textContent: t, onclick: f, className: (i ? '' : 'haupt ') + (c || '')})))); $('ende').hidden = false; revK(); const o = orb; spielBlick(); orb = o; anim = true }, r.weg ? 2300 : 1900);
 }
 // Warum verloren? Die Stellung vor dem letzten eigenen Zug nachrechnen
 let rat = -1; const zielFeld = t => { const m = /^[1-5]([a-e][1-5])([-+<>])([1-5]+)$/.exec(t); if (!m) return T.feld(t.replace(/^[SC]/, '')); let i = T.feld(m[1]); for (const _ of m[3]) i = T.weiter(i, T.DIR[m[2]]); return i };
 function warum(r) {
   const f = 1 - r.sieger;
-  if (r.wie === 'flach') { const m = z.b.filter(s => s.length && T.farbe(T.oben(s)) === f && T.art(T.oben(s)) === 1).length, g = z.b.reduce((n, s) => n + (s.length && T.farbe(T.oben(s)) === f ? s.slice(0, -1).filter(p => T.farbe(p) !== f).length : 0), 0); return m > 1 ? `Deine ${m} Mauern belegen Felder, zählen aber nicht. Leg gegen Ende mehr Steine flach.` : g > 2 ? 'Viele Steine liegen übereinander, gezählt wird aber nur der oberste. Verteile deine Stapel rechtzeitig.' : 'Achte gegen Ende darauf, mehr Felder mit flachen Steinen zu belegen.' }
+  if (r.wie === 'flach') { const m = z.b.filter(s => s.length && T.farbe(T.oben(s)) === f && T.art(T.oben(s)) === 1).length, g = z.b.reduce((n, s) => n + (s.length && T.farbe(T.oben(s)) === f ? s.slice(0, -1).filter(p => T.farbe(p) !== f).length : 0), 0); return m > 1 ? _t('Deine {0} Mauern belegen Felder, zählen aber nicht. Leg gegen Ende mehr Steine flach.', m) : g > 2 ? _t('Viele Steine liegen übereinander, gezählt wird aber nur der oberste. Verteile deine Stapel rechtzeitig.') : _t('Achte gegen Ende darauf, mehr Felder mit flachen Steinen zu belegen.') }
   if (r.wie !== 'strasse') return '';
   const m = modus === 'netz' ? NETZ.st.m : lokal, v = T.spiele(m.slice(0, -2)); if (!v || T.dran(v) !== f || m.length < 4) return '';
-  const k = T.kinder(v), siegt = (n, w) => n.res && n.res.sieger === w, sieg = k.find(([, n]) => siegt(n, f)); if (sieg) { rat = zielFeld(sieg[0]); return 'Schade: Mit einem Zug auf das leuchtende Feld hättest du selbst gewonnen.' }
-  const gut = k.filter(([, n]) => !n.res && !T.kinder(n).some(([, q]) => siegt(q, 1 - f))).map(x => x[0]); if (!gut.length) return 'Es gab zwei Drohungen gleichzeitig, da half kein Zug mehr. Unterbrich seine Reihe künftig früher.';
-  const t = gut.find(x => x[0] === 'S') || gut.find(x => x.length === 2) || gut.find(x => x[0] === 'C') || gut[0]; rat = zielFeld(t); return (t[0] === 'S' ? 'Eine Mauer' : t.length === 2 ? 'Ein flacher Stein' : t[0] === 'C' ? 'Dein Schlussstein' : 'Ein Stapelzug') + ' auf dem leuchtenden Feld hätte das im Zug davor verhindert.';
+  const k = T.kinder(v), siegt = (n, w) => n.res && n.res.sieger === w, sieg = k.find(([, n]) => siegt(n, f)); if (sieg) { rat = zielFeld(sieg[0]); return _t('Schade: Mit einem Zug auf das leuchtende Feld hättest du selbst gewonnen.') }
+  const gut = k.filter(([, n]) => !n.res && !T.kinder(n).some(([, q]) => siegt(q, 1 - f))).map(x => x[0]); if (!gut.length) return _t('Es gab zwei Drohungen gleichzeitig, da half kein Zug mehr. Unterbrich seine Reihe künftig früher.');
+  const t = gut.find(x => x[0] === 'S') || gut.find(x => x.length === 2) || gut.find(x => x[0] === 'C') || gut[0]; rat = zielFeld(t); return (t[0] === 'S' ? _t('Eine Mauer') : t.length === 2 ? _t('Ein flacher Stein') : t[0] === 'C' ? _t('Dein Schlussstein') : _t('Ein Stapelzug')) + _t(' auf dem leuchtenden Feld hätte das im Zug davor verhindert.');
 }
 function endeWeg() { rat = -1; $('ende').hidden = true }
-let revStand = [false, false]; const revText = () => revStand[0] ? 'Warte auf den Gegner' : revStand[1] ? 'Revanche annehmen' : 'Revanche'; const revK = () => { const b = $('ende').querySelector('.rev'); if (b) { b.textContent = revText(); b.disabled = revStand[0] } };
+let revStand = [false, false]; const revText = () => revStand[0] ? _t('Warte auf den Gegner') : revStand[1] ? _t('Revanche annehmen') : _t('Revanche'); const revK = () => { const b = $('ende').querySelector('.rev'); if (b) { b.textContent = revText(); b.disabled = revStand[0] } };
 
 // ---------- Karten ----------
-let vorher; function karte(ti, inhalt, knoepfe = [['Schließen', zu]]) { if ($('pop').hidden) vorher = document.activeElement; $('card').replaceChildren(el('h2', {textContent: ti}), ...inhalt, el('div', {className: 'row'}, ...knoepfe.map(([t, f, c]) => t instanceof Node ? t : el('button', {type: 'button', textContent: t, onclick: f, className: c || ''})))); $('card').scrollTop = 0; $('pop').hidden = false; $('card').querySelector('input,button')?.focus({preventScroll: true}) }
+let vorher; function karte(ti, inhalt, knoepfe = [[_t('Schließen'), zu]]) { if ($('pop').hidden) vorher = document.activeElement; $('card').replaceChildren(el('h2', {textContent: ti}), ...inhalt, el('div', {className: 'row'}, ...knoepfe.map(([t, f, c]) => t instanceof Node ? t : el('button', {type: 'button', textContent: t, onclick: f, className: c || ''})))); $('card').scrollTop = 0; $('pop').hidden = false; $('card').querySelector('input,button')?.focus({preventScroll: true}) }
 function zu() { $('pop').hidden = true; vorher?.focus?.({preventScroll: true}) }
 $('pop').addEventListener('pointerdown', e => { if (e.target === $('pop')) zu() });
-const p = t => el('p', {textContent: t}), feldN = () => { const i = el('input', {id: 'nam', maxLength: 16, value: NETZ.meinName(), autocomplete: 'off', placeholder: 'Spieler'}); return el('label', {}, 'Dein Name', i) };
+const p = t => el('p', {textContent: t}), feldN = () => { const i = el('input', {id: 'nam', maxLength: 16, value: NETZ.meinName(), autocomplete: 'off', placeholder: _t('Spieler')}); return el('label', {}, _t('Dein Name'), i) };
 const name = () => NETZ.name(($('nam')?.value || '').trim().slice(0, 16));
 const KEIN = 'Der Spielserver antwortet gerade nicht. Prüfe deine Internetverbindung und lade die Seite neu. Am selben Gerät könnt ihr trotzdem spielen.';
-function oeffnen() { const f = el('p', {className: 'fehl'}); karte('Raum öffnen', [p('Du bekommst einen Code mit fünf Zeichen. Wer ihn eingibt, spielt gegen dich.'), feldN(), f], [['Raum öffnen', async e => { name(); e.target.disabled = true; f.textContent = 'Verbindung wird aufgebaut …'; const x = await NETZ.oeffnen(); if (x) { e.target.disabled = false; return x === 'kanal' ? karte('Keine Verbindung', [p(KEIN)], [['Am selben Gerät spielen', () => { zu(); lokalStart() }], ['Schließen', zu, 'zart']]) : f.textContent = x } netzStart(); einladen() }], ['Abbrechen', zu, 'zart']]) }
+function oeffnen() { const f = el('p', {className: 'fehl'}); karte(_t('Raum öffnen'), [p(_t('Du bekommst einen Code mit fünf Zeichen. Wer ihn eingibt, spielt gegen dich.')), feldN(), f], [[_t('Raum öffnen'), async e => { name(); e.target.disabled = true; f.textContent = _t('Verbindung wird aufgebaut …'); const x = await NETZ.oeffnen(); if (x) { e.target.disabled = false; return x === 'kanal' ? karte(_t('Keine Verbindung'), [p(_t(KEIN))], [[_t('Am selben Gerät spielen'), () => { zu(); lokalStart() }], [_t('Schließen'), zu, 'zart']]) : f.textContent = x } netzStart(); einladen() }], [_t('Abbrechen'), zu, 'zart']]) }
 function einladen() {
-  const c = NETZ.code, url = LINK ? LINK + '#raum-' + c.toLowerCase() : '', txt = `Spiel mit mir eine Partie TAK! Raumcode: ${c}` + (url ? '\n' + url : ''), k = el('button', {type: 'button', textContent: 'Einladung kopieren', className: 'zart', onclick: async () => { try { await navigator.clipboard.writeText(txt); k.textContent = 'Kopiert' } catch { k.textContent = 'Bitte Code abtippen' } }});
-  karte('Dein Raumcode', [el('div', {className: 'gross', textContent: c}), p('Sobald dein Gegner den Code eingibt, geht es los. Lass die Seite offen.')], [[el('a', {className: 'knopf', href: 'https://wa.me/?text=' + encodeURIComponent(txt), target: '_blank', rel: 'noopener', textContent: 'Per WhatsApp senden'})], [k], ['Zum Brett', zu, 'zart']].map(x => x.length === 1 ? [x[0]] : x)) }
-function beitreten(vor = '') { const f = el('p', {className: 'fehl'}), i = el('input', {id: 'cod', className: 'code', maxLength: 7, value: vor, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false}); const los = async () => { name(); f.textContent = 'Raum wird gesucht …'; const x = await NETZ.beitreten(i.value); if (x) return x === 'kanal' ? karte('Keine Verbindung', [p(KEIN)], [['Am selben Gerät spielen', () => { zu(); lokalStart() }], ['Schließen', zu, 'zart']]) : f.textContent = x; zu(); netzStart(); if (!NETZ.platz) toast('Zuschauer', 'Beide Plätze sind schon besetzt') }; i.onkeydown = e => { if (e.key === 'Enter') los() };
-  karte('Raum beitreten', [el('label', {}, 'Raumcode', i), feldN(), f], [['Beitreten', los], ['Abbrechen', zu, 'zart']]) }
+  const c = NETZ.code, url = LINK ? LINK + '#raum-' + c.toLowerCase() : '', txt = _t('Spiel mit mir eine Partie TAK! Raumcode: {0}', c) + (url ? '\n' + url : ''), k = el('button', {type: 'button', textContent: _t('Einladung kopieren'), className: 'zart', onclick: async () => { try { await navigator.clipboard.writeText(txt); k.textContent = _t('Kopiert') } catch { k.textContent = _t('Bitte Code abtippen') } }});
+  karte(_t('Dein Raumcode'), [el('div', {className: 'gross', textContent: c}), p(_t('Sobald dein Gegner den Code eingibt, geht es los. Lass die Seite offen.'))], [[el('a', {className: 'knopf', href: 'https://wa.me/?text=' + encodeURIComponent(txt), target: '_blank', rel: 'noopener', textContent: _t('Per WhatsApp senden')})], [k], [_t('Zum Brett'), zu, 'zart']].map(x => x.length === 1 ? [x[0]] : x)) }
+function beitreten(vor = '') { const f = el('p', {className: 'fehl'}), i = el('input', {id: 'cod', className: 'code', maxLength: 7, value: vor, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false}); const los = async () => { name(); f.textContent = _t('Raum wird gesucht …'); const x = await NETZ.beitreten(i.value); if (x) return x === 'kanal' ? karte(_t('Keine Verbindung'), [p(_t(KEIN))], [[_t('Am selben Gerät spielen'), () => { zu(); lokalStart() }], [_t('Schließen'), zu, 'zart']]) : f.textContent = x; zu(); netzStart(); if (!NETZ.platz) toast(_t('Zuschauer'), _t('Beide Plätze sind schon besetzt')) }; i.onkeydown = e => { if (e.key === 'Enter') los() };
+  karte(_t('Raum beitreten'), [el('label', {}, _t('Raumcode'), i), feldN(), f], [[_t('Beitreten'), los], [_t('Abbrechen'), zu, 'zart']]) }
 const RB = (g, t) => `<svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" rx="5" fill="#c79a5e"/><path d="M0 24h96M0 48h96M24 0v72M48 0v72M72 0v72" stroke="#8a6233" stroke-width="1.2"/>${g}</svg>`, h_ = (x, y, w = 17, h = 17) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="2.500" fill="#f4ead6" stroke="#8b7850"/>`, d_ = (x, y) => `<path d="M${x - 5} ${y - 8}h10l5 8-5 8h-10l-5-8z" fill="#2b3036"/>`;
 function regeln() {
-  const L = [[h_(12, 36) + h_(36, 36) + h_(60, 36) + h_(84, 36), 'Ziel', 'Verbinde zwei gegenüberliegende Ränder mit einer Straße aus eigenen Steinen. Sie darf abbiegen, aber nicht diagonal laufen.'],
-    [d_(36, 36) + h_(60, 36), 'Eröffnung', 'Jeder legt zuerst einen flachen Stein des Gegners. Danach spielt jeder mit seinen eigenen Steinen, Hell zieht als Erster.'],
-    [h_(12, 36) + h_(36, 36, 6, 20) + '<path d="M60 22l5 5 2 13h4v7H49v-7h4l2-13z" fill="#f4ead6" stroke="#8b7850"/>' + d_(84, 36), 'Legen', 'Auf ein leeres Feld: flach (zählt zur Straße), als Mauer (blockt, zählt nicht) oder als Schlussstein (zählt zur Straße, niemand kann ihn überdecken). Jeder hat 21 Steine und einen Schlussstein.'],
-    [d_(12, 38) + h_(12, 31) + h_(36, 36) + h_(60, 36) + '<path d="M18 16h54m-7-5l7 5-7 5" fill="none" stroke="#33281a" stroke-width="2.200"/>', 'Oder ziehen', 'Liegt dein Stein oben, gehört dir der Stapel. Nimm bis zu fünf Steine und zieh geradeaus. Auf jedem Feld bleibt mindestens der unterste Stein aus deiner Hand liegen.'],
-    [h_(36, 36, 6, 20) + '<path d="M12 22l5 5 2 13h4v7H1v-7h4l2-13z" fill="#2b3036"/><path d="M22 14h16m-6-5l6 5-6 5" fill="none" stroke="#33281a" stroke-width="2.200"/>', 'Mauer brechen', 'Nur der Schlussstein drückt eine Mauer flach. Diesen letzten Schritt muss er allein machen.'],
-    [h_(12, 12) + d_(36, 12) + h_(60, 12) + d_(84, 12) + d_(12, 36) + h_(36, 36) + h_(60, 36) + d_(84, 36) + h_(12, 60) + d_(36, 60) + h_(60, 60) + h_(84, 60), 'Ohne Straße', 'Ist das Brett voll oder hat jemand keine Steine mehr, gewinnt, wer mehr flache Steine oben liegen hat. Entstehen zwei Straßen mit einem Zug, gewinnt, wer gezogen hat.']];
-  karte('So wird gespielt', L.map(([g, t, x]) => { const e = el('div', {className: 'regel'}); e.innerHTML = RB(g); e.append(el('p', {}, el('b', {textContent: t}), x)); return e }).concat(p('„Tak!“ erscheint, wenn eine Straße mit dem nächsten Zug fertig wäre. Mit einem Finger drehst du das Brett, mit zweien zoomst du. Die Regeln stammen von James Ernest und Patrick Rothfuss.')), [['Verstanden', zu]]);
+  const L = [[h_(12, 36) + h_(36, 36) + h_(60, 36) + h_(84, 36), _t('Ziel'), _t('Verbinde zwei gegenüberliegende Ränder mit einer Straße aus eigenen Steinen. Sie darf abbiegen, aber nicht diagonal laufen.')],
+    [d_(36, 36) + h_(60, 36), _t('Eröffnung'), _t('Jeder legt zuerst einen flachen Stein des Gegners. Danach spielt jeder mit seinen eigenen Steinen, Hell zieht als Erster.')],
+    [h_(12, 36) + h_(36, 36, 6, 20) + '<path d="M60 22l5 5 2 13h4v7H49v-7h4l2-13z" fill="#f4ead6" stroke="#8b7850"/>' + d_(84, 36), _t('Legen'), _t('Auf ein leeres Feld: flach (zählt zur Straße), als Mauer (blockt, zählt nicht) oder als Schlussstein (zählt zur Straße, niemand kann ihn überdecken). Jeder hat 21 Steine und einen Schlussstein.')],
+    [d_(12, 38) + h_(12, 31) + h_(36, 36) + h_(60, 36) + '<path d="M18 16h54m-7-5l7 5-7 5" fill="none" stroke="#33281a" stroke-width="2.200"/>', _t('Oder ziehen'), _t('Liegt dein Stein oben, gehört dir der Stapel. Nimm bis zu fünf Steine und zieh geradeaus. Auf jedem Feld bleibt mindestens der unterste Stein aus deiner Hand liegen.')],
+    [h_(36, 36, 6, 20) + '<path d="M12 22l5 5 2 13h4v7H1v-7h4l2-13z" fill="#2b3036"/><path d="M22 14h16m-6-5l6 5-6 5" fill="none" stroke="#33281a" stroke-width="2.200"/>', _t('Mauer brechen'), _t('Nur der Schlussstein drückt eine Mauer flach, egal wem sie gehört. Diesen letzten Schritt muss er allein machen.')],
+    [h_(12, 12) + d_(36, 12) + h_(60, 12) + d_(84, 12) + d_(12, 36) + h_(36, 36) + h_(60, 36) + d_(84, 36) + h_(12, 60) + d_(36, 60) + h_(60, 60) + h_(84, 60), _t('Ohne Straße'), _t('Ist das Brett voll oder hat jemand alle Steine samt Schlussstein gesetzt, gewinnt, wer mehr flache Steine oben liegen hat. Gleich viele heißt unentschieden. Entstehen zwei Straßen mit einem Zug, gewinnt, wer gezogen hat.')]];
+  karte(_t('So wird gespielt'), L.map(([g, t, x]) => { const e = el('div', {className: 'regel'}); e.innerHTML = RB(g); e.append(el('p', {}, el('b', {textContent: t}), x)); return e }).concat(p(_t('„Tak!“ erscheint, wenn eine Straße mit dem nächsten Zug fertig wäre. Mit einem Finger drehst du das Brett, mit zweien zoomst du. Die Regeln stammen von James Ernest und Patrick Rothfuss.'))), [[_t('Verstanden'), zu]]);
 }
 function verbindung() {
   const m = NETZ.messung.length ? NETZ.messung : (() => { try { return JSON.parse(lies('tak-mess') || '[]') } catch { return [] } })(), v = m.filter(x => Number.isFinite(x.vor)), r = m.map(x => x.rtt).filter(Number.isFinite), mx = Math.max(100, ...v.map(x => Math.abs(x.vor))), g = el('div', {className: 'mess'});
-  const ms = a => a.length ? med(a) + ' ms' : '–'; g.append(...[[ms(r), 'Live-Kanal, hin und zurück (Median)'], [ms(v.map(x => x.vor)), 'Speicher kommt später (Median)'], [v.length ? `${v.filter(x => x.vor >= 0).length} von ${v.length}` : '–', 'Züge, bei denen Live schneller war']].map(([a, b]) => el('div', {}, el('b', {textContent: a}), b)));
-  const zl = v.slice(-12).reverse().map(x => { const e = el('div', {className: 'balk'}), i = el('i', {className: x.vor < 0 ? 'v' : ''}); i.style.width = Math.max(2, Math.abs(x.vor) / mx * 100) + '%'; e.append(el('span', {textContent: 'Zug ' + String(x.k).split('.')[1]}), i, el('span', {textContent: (x.vor < 0 ? '−' : '+') + Math.abs(x.vor) + ' ms'})); return e });
-  karte('Live gegen Speicher', [p('Jeder Zug geht über beide Wege. Gespielt wird mit dem, der zuerst ankommt. Der Abstand wird immer auf dem Gerät gemessen, das den Zug empfängt.'), g, ...zl, p(v.length ? 'Plus heißt: Der Speicher kam später als der Live-Kanal.' : 'Noch keine Messwerte. Sie entstehen beim Spielen auf zwei Geräten.'), ...(NETZ.speicherFehler ? [p('Speicher: ' + NETZ.speicherFehler + '. Nur Eingeladene mit Schreibrecht können speichern.')] : [])]);
+  const ms = a => a.length ? med(a) + ' ms' : '–'; g.append(...[[ms(r), _t('Live-Kanal, hin und zurück (Median)')], [ms(v.map(x => x.vor)), _t('Speicher kommt später (Median)')], [v.length ? _t('{0} von {1}', v.filter(x => x.vor >= 0).length, v.length) : '–', _t('Züge, bei denen Live schneller war')]].map(([a, b]) => el('div', {}, el('b', {textContent: a}), b)));
+  const zl = v.slice(-12).reverse().map(x => { const e = el('div', {className: 'balk'}), i = el('i', {className: x.vor < 0 ? 'v' : ''}); i.style.width = Math.max(2, Math.abs(x.vor) / mx * 100) + '%'; e.append(el('span', {textContent: _t('Zug ') + String(x.k).split('.')[1]}), i, el('span', {textContent: (x.vor < 0 ? '−' : '+') + Math.abs(x.vor) + ' ms'})); return e });
+  karte(_t('Live gegen Speicher'), [p(_t('Jeder Zug geht über beide Wege. Gespielt wird mit dem, der zuerst ankommt. Der Abstand wird immer auf dem Gerät gemessen, das den Zug empfängt.')), g, ...zl, p(v.length ? _t('Plus heißt: Der Speicher kam später als der Live-Kanal.') : _t('Noch keine Messwerte. Sie entstehen beim Spielen auf zwei Geräten.')), ...(NETZ.speicherFehler ? [p(_t('Speicher: ') + NETZ.speicherFehler + _t('. Nur Eingeladene mit Schreibrecht können speichern.'))] : [])]);
 }
 $('netz').onclick = () => { if (NETZ.platz && !NETZ.st?.b) einladen() };
-$('mb').onclick = () => { if (modus === 'lehre') return lektionen(LEHRE[le.i].k, true); if (modus === 'analyse') return akademie(); if (schau) { schau = false; return insMenu() } karte('Pause', modus === 'netz' ? [p('Raum ' + NETZ.code)] : [], [['Weiterspielen', zu], ['Regeln', regeln, 'zart'], ...(modus === 'netz' && NETZ.platz && !NETZ.st.b ? [['Einladung', einladen, 'zart']] : []), ...(modus === 'lokal' ? [['Neue Partie', () => { zu(); lokalNeu() }, 'zart']] : modus === 'ki' ? [['Neue Partie', () => computer(true), 'zart']] : []), ...(!z.res && z.ply > 1 && (modus === 'lokal' || modus === 'ki' || NETZ.platz) ? [['Aufgeben', () => karte('Aufgeben?', [p('Damit gewinnt der Gegner diese Partie.')], [['Aufgeben', () => { zu(); const t = 'R' + meine(); wahl = null; if (ziehe(t)) { buche(t); gezogen() } }], ['Weiterspielen', zu, 'zart']]), 'zart']] : []), ['Zum Menü', () => { zu(); insMenu() }, 'zart']]) };
+$('mb').onclick = () => { if (modus === 'lehre') return lektionen(LEHRE[le.i].k, true); if (modus === 'analyse') return akademie(); if (schau) { schau = false; return insMenu() } karte(_t('Pause'), modus === 'netz' ? [p(_t('Raum ') + NETZ.code)] : [], [[_t('Weiterspielen'), zu], [_t('Regeln'), regeln, 'zart'], ...(modus === 'netz' && NETZ.platz && !NETZ.st.b ? [[_t('Einladung'), einladen, 'zart']] : []), ...(modus === 'lokal' ? [[_t('Neue Partie'), () => { zu(); lokalNeu() }, 'zart']] : modus === 'ki' ? [[_t('Neue Partie'), () => computer(true), 'zart']] : []), ...(!z.res && z.ply > 1 && (modus === 'lokal' || modus === 'ki' || NETZ.platz) ? [[_t('Aufgeben'), () => karte(_t('Aufgeben?'), [p(_t('Damit gewinnt der Gegner diese Partie.'))], [[_t('Aufgeben'), () => { zu(); const t = 'R' + meine(); wahl = null; if (ziehe(t)) { buche(t); gezogen() } }], [_t('Weiterspielen'), zu, 'zart']]), 'zart']] : []), [_t('Zum Menü'), () => { zu(); insMenu() }, 'zart']]) };
 
 // ---------- Partien ----------
 let lokal = [];
@@ -306,14 +306,14 @@ function frage(z, stufe, zug) { // rechnet im Hintergrund; ohne Worker ersatzwei
   return da().catch(async () => { direkt ||= new Promise((g, n) => document.body.append(el('script', {src: 'ki.js', onload: g, onerror: n}))); await direkt; await new Promise(r => setTimeout(r, 60)); return zug ? KI.pruef(z, zug, 500) : KI.denke(z, stufe, 500).t }).then(t => nr === ki.nr ? t : null);
 }
 async function kiZug() { if (z.res || modus !== 'ki' || T.dran(z) === ki.f) return; const t0 = performance.now(), t = await frage(z, ki.s); await new Promise(r => setTimeout(r, Math.max(0, 750 - performance.now() + t0))); if (!t || modus !== 'ki' || z.res || T.dran(z) === ki.f || !ziehe(t)) return; buche(t); gezogen(t) }
-function kiNeu(s, f) { ki.nr++; ki.s = s; ki.f = f; merk('tak-stufe', s); lokal = []; merk('tak-ki', null); anfang('ki'); lade([]); hud(); spielBlick(); toast(s[0].toUpperCase() + s.slice(1), STUFEN[s], 2600); kiZug() }
+function kiNeu(s, f) { ki.nr++; ki.s = s; ki.f = f; merk('tak-stufe', s); lokal = []; merk('tak-ki', null); anfang('ki'); lade([]); hud(); spielBlick(); toast(_t(s[0].toUpperCase() + s.slice(1)), _t(STUFEN[s]), 2600); kiZug() }
 const STUFEN = {leicht: 'Übersieht manche Drohung. Gut für die ersten Partien.', mittel: 'Sieht jede Drohung und deinen nächsten Zug voraus.', schwer: 'Rechnet mehrere Züge voraus und stellt dir Doppeldrohungen.'};
 function kiStand() { try { const a = JSON.parse(lies('tak-ki')); return a && a.s in STUFEN && T.spiele(a.m.split(' ').filter(Boolean)) ? a : null } catch { return null } }
 function kiWeiter(a) { if (!a) return; ki.nr++; ki.s = a.s; ki.f = a.f ? 1 : 0; lokal = a.m.split(' ').filter(Boolean); anfang('ki'); lade(lokal); hud(); spielBlick(); kiZug() }
 function computer(neu) {
   const a = neu ? null : kiStand();
-  karte('Gegen den Computer', Object.entries(STUFEN).map(([s, t]) => { const b = el('button', {type: 'button', className: 'stufe', onclick: () => { zu(); kiNeu(s, 0) }}, el('b', {textContent: s[0].toUpperCase() + s.slice(1)}), el('small', {textContent: t})); return b }).concat(p('Du beginnst mit Hell. Bei jeder Revanche wechseln die Farben.')),
-    [...(a ? [['Partie fortsetzen (' + a.s + ')', () => { zu(); kiWeiter(a) }]] : []), ['Schließen', zu, 'zart']]) }
+  karte(_t('Gegen den Computer'), Object.entries(STUFEN).map(([s, t]) => { const b = el('button', {type: 'button', className: 'stufe', onclick: () => { zu(); kiNeu(s, 0) }}, el('b', {textContent: _t(s[0].toUpperCase() + s.slice(1))}), el('small', {textContent: _t(t)})); return b }).concat(p(_t('Du beginnst mit Hell. Bei jeder Revanche wechseln die Farben.'))),
+    [...(a ? [[_t('Partie fortsetzen ({0})', _w(a.s)), () => { zu(); kiWeiter(a) }]] : []), [_t('Schließen'), zu, 'zart']]) }
 
 // ---------- Zurücknehmen ----------
 // Gegen den Computer bis vor den eigenen letzten Zug, am selben Gerät genau einen Zug. Online nicht.
@@ -324,10 +324,10 @@ $('zur').onclick = zurueck;
 // ---------- Tutorial ----------
 const le = {i: 0, fertig: false, halt: false, stufe: 0, nr: 0, tipp: 0}, geschafft = () => new Set((lies('tak-lehre') || '').split(',').filter(Boolean).map(Number));
 const imKap = k => LEHRE.map((L, i) => i).filter(i => LEHRE[i].k === k);
-function lehrHud() { const L = LEHRE[le.i], K = imKap(L.k), pos = K.indexOf(le.i), n = K[pos + 1], tp = L.tipps || []; $('lt').textContent = `${pos + 1}/${K.length}  ${L.t.replace('Übung: ', '')}`; $('lx').textContent = le.text || L.x; $('lehr').className = le.fertig ? 'gut' : le.halt ? 'nein' : '';
-  $('ltipp').hidden = !le.tipp || le.fertig || le.stufe > 0; $('ltipp').textContent = le.tipp ? `Tipp ${le.tipp}: ${tp[le.tipp - 1]}` : '';
-  const hilfe = le.tipp < tp.length && !le.stufe ? el('button', {textContent: le.tipp ? 'Noch ein Tipp' : 'Tipp', onclick: () => { const h = le.halt; le.tipp++; if (h) lektion(le.i); else { hud(); spielBlick() } }}) : el('button', {textContent: 'Lösung zeigen', onclick: loesung});
-  $('lb').replaceChildren(...(le.fertig ? [el('button', {className: 'haupt', textContent: n !== undefined ? (LEHRE[n].u && !L.u ? 'Zu den Übungen' : 'Weiter') : 'Fertig', onclick: () => n !== undefined ? lektion(n) : kapitelEnde(L.k)}), el('button', {textContent: 'Nochmal', onclick: () => lektion(le.i)})] : le.halt ? [el('button', {className: 'haupt', textContent: 'Nochmal versuchen', onclick: () => lektion(le.i)}), hilfe] : wahl ? [] : [hilfe]));
+function lehrHud() { const L = LEHRE[le.i], K = imKap(L.k), pos = K.indexOf(le.i), n = K[pos + 1], tp = L.tipps || []; $('lt').textContent = `${pos + 1}/${K.length}  ${L.t.replace(/^Übung: /, '')}`; $('lx').textContent = le.text || L.x; $('lehr').className = le.fertig ? 'gut' : le.halt ? 'nein' : '';
+  $('ltipp').hidden = !le.tipp || le.fertig || le.stufe > 0; $('ltipp').textContent = le.tipp ? _t('Tipp {0}: {1}', le.tipp, tp[le.tipp - 1]) : '';
+  const hilfe = le.tipp < tp.length && !le.stufe ? el('button', {textContent: le.tipp ? _t('Noch ein Tipp') : _t('Tipp'), onclick: () => { const h = le.halt; le.tipp++; if (h) lektion(le.i); else { hud(); spielBlick() } }}) : el('button', {textContent: _t('Lösung zeigen'), onclick: loesung});
+  $('lb').replaceChildren(...(le.fertig ? [el('button', {className: 'haupt', textContent: n !== undefined ? (LEHRE[n].u && !L.u ? _t('Zu den Übungen') : _t('Weiter')) : _t('Fertig'), onclick: () => n !== undefined ? lektion(n) : kapitelEnde(L.k)}), el('button', {textContent: _t('Nochmal'), onclick: () => lektion(le.i)})] : le.halt ? [el('button', {className: 'haupt', textContent: _t('Nochmal versuchen'), onclick: () => lektion(le.i)}), hilfe] : wahl ? [] : [hilfe]));
   $('arten').hidden ||= le.i < 2 || L.art === 'frei' }
 function lektion(i) { if (i !== le.i || le.fertig) le.tipp = 0; le.nr++; Object.assign(le, {i, fertig: false, halt: false, stufe: 0, text: ''}); if (modus !== 'lehre') anfang('lehre'); siegT = 0; letzte = []; $('stapel').hidden = true; const L = LEHRE[i]; z = stell(L.b, L.ply ?? 10); brett(z); artWahl = 0; hud(); spielBlick() }
 const lob = t => { le.fertig = true; le.text = t; const g = geschafft(); g.add(le.i); merk('tak-lehre', [...g].join(',')); if (z.res) spurAn(); if (z.res?.weg) { siegT = performance.now(); z.res.weg.forEach((_, i) => klack(1.1 + i * .08, .45, .35 + druckRest() / 1000 + i * SCHRITT)) } setTimeout(() => klang([523, 659, 784]), 500); hud() };
@@ -335,31 +335,31 @@ const gewinnt = (y, f) => T.kinder(y).some(([, n]) => n.res?.sieger === f);
 async function pruefe() { const L = LEHRE[le.i], nr = le.nr, nein = t => { le.halt = true; le.text = t; klang([330, 262]); hud() }; hud();
   if (L.art === 'frei') return lob(L.gut); if (L.art === 'gewinn') return z.res?.sieger === 0 && z.res.wie === 'strasse' ? lob(L.gut) : nein(L.nein); if (L.art === 'zaehlen') return z.res?.sieger === 0 ? lob(L.gut) : nein(L.nein);
   if (L.art === 'abwehr') return !z.res && !gewinnt(z, 1) ? lob(L.gut) : nein(L.nein);
-  if (le.stufe) return z.res?.sieger === 0 ? lob(L.gut) : nein('Du hattest den Gewinn schon auf dem Brett. Eine der beiden Drohungen war noch offen.');
+  if (le.stufe) return z.res?.sieger === 0 ? lob(L.gut) : nein(_t('Du hattest den Gewinn schon auf dem Brett. Eine der beiden Drohungen war noch offen.'));
   if (z.res || !T.kinder(z).every(([, n]) => n.res ? n.res.sieger === 0 : gewinnt(n, 0))) return nein(L.nein);
-  le.stufe = 1; le.text = 'Richtig! Dunkel kann nur eine Drohung abwehren.'; hud(); const t = await frage(z, 'mittel'); await new Promise(r => setTimeout(r, 900)); if (nr !== le.nr || !t) return; ziehe(t); if (z.res?.sieger === 0) return lob(L.gut); le.text = 'Dunkel hat eine Drohung abgewehrt. Jetzt schließ die andere Straße.'; hud() }
+  le.stufe = 1; le.text = _t('Richtig! Dunkel kann nur eine Drohung abwehren.'); hud(); const t = await frage(z, 'mittel'); await new Promise(r => setTimeout(r, 900)); if (nr !== le.nr || !t) return; ziehe(t); if (z.res?.sieger === 0) return lob(L.gut); le.text = _t('Dunkel hat eine Drohung abgewehrt. Jetzt schließ die andere Straße.'); hud() }
 function loesung() { const s = le.stufe && !le.halt; if (!s) { const i = le.i; lektion(i) } le.halt = false; const t = s ? T.kinder(z).find(([, n]) => n.res?.sieger === 0)[0] : LEHRE[le.i].l, nr = le.nr; setTimeout(() => { if (nr !== le.nr) return; ziehe(t); gezogen(t) }, s ? 100 : 700) }
-function lektionen(k = 0, pause) { const g = geschafft(), K = imKap(k), weiter = K.find(i => !g.has(i)), li = f => K.filter(f).map(i => el('button', {type: 'button', className: 'lek' + (g.has(i) ? ' da' : ''), textContent: `${K.indexOf(i) + 1}  ${LEHRE[i].t.replace('Übung: ', '')}`, onclick: () => { zu(); lektion(i) }}));
-  karte(KAPITEL[k][0], k ? li(() => true) : [el('h3', {textContent: 'Lektionen'}), ...li(i => !LEHRE[i].u), el('h3', {textContent: 'Übungen'}), ...li(i => LEHRE[i].u)],
-    pause ? [['Zurück zum Brett', zu], ['Academy', () => { zu(); akademie() }, 'zart'], ['Zum Menü', () => { zu(); insMenu() }, 'zart']] : [[weiter === undefined || weiter === K[0] ? 'Starten' : 'Weiter bei ' + (K.indexOf(weiter) + 1), () => { zu(); lektion(weiter ?? K[0]) }], ['Schließen', zu, 'zart']]) }
+function lektionen(k = 0, pause) { const g = geschafft(), K = imKap(k), weiter = K.find(i => !g.has(i)), li = f => K.filter(f).map(i => el('button', {type: 'button', className: 'lek' + (g.has(i) ? ' da' : ''), textContent: `${K.indexOf(i) + 1}  ${LEHRE[i].t.replace(/^Übung: /, '')}`, onclick: () => { zu(); lektion(i) }}));
+  karte(KAPITEL[k][0], k ? li(() => true) : [el('h3', {textContent: _t('Lektionen')}), ...li(i => !LEHRE[i].u), el('h3', {textContent: _t('Übungen')}), ...li(i => LEHRE[i].u)],
+    pause ? [[_t('Zurück zum Brett'), zu], ['Academy', () => { zu(); akademie() }, 'zart'], [_t('Zum Menü'), () => { zu(); insMenu() }, 'zart']] : [[weiter === undefined || weiter === K[0] ? _t('Starten') : _t('Weiter bei ') + (K.indexOf(weiter) + 1), () => { zu(); lektion(weiter ?? K[0]) }], [_t('Schließen'), zu, 'zart']]) }
 function kapitelEnde(k) { const g = geschafft(), alle = imKap(k).every(i => g.has(i)), n = KAPITEL.findIndex((_, j) => imKap(j).some(i => !g.has(i)));
-  akademie(); karte(alle ? 'Kapitel geschafft' : 'Ende des Kapitels', [p(alle ? 'Alle Aufgaben in „' + KAPITEL[k][0] + '“ sind gelöst.' : 'Ein paar Aufgaben in diesem Kapitel sind noch offen.')], [...(n >= 0 ? [[n === k ? 'Offene Aufgabe' : 'Weiter: ' + KAPITEL[n][0], () => { zu(); lektion(imKap(n).find(i => !g.has(i))) }]] : []), ['Zur Übersicht', zu, 'zart']]) }
+  akademie(); karte(alle ? _t('Kapitel geschafft') : _t('Ende des Kapitels'), [p(alle ? _t('Alle Aufgaben in „{0}“ sind gelöst.', KAPITEL[k][0]) : _t('Ein paar Aufgaben in diesem Kapitel sind noch offen.'))], [...(n >= 0 ? [[n === k ? _t('Offene Aufgabe') : _t('Weiter: ') + KAPITEL[n][0], () => { zu(); lektion(imKap(n).find(i => !g.has(i))) }]] : []), [_t('Zur Übersicht'), zu, 'zart']]) }
 
 // ---------- Academy: Übersicht ----------
 const letztePartie = () => { try { const a = JSON.parse(lies('tak-partie')); return a && (a.f === 0 || a.f === 1) && T.spiele(a.m.split(' ')) ? a : null } catch { return null } };
 let akaAn = false;
 function akademie() {
   if (modus !== 'menu') insMenu(); akaAn = true; clearTimeout(fahrt); const g = geschafft(), a = letztePartie(), m = $('menue'); m.className = 'aka'; document.body.classList.add('akab');
-  m.replaceChildren(el('div', {className: 'akopf'}, el('h2', {textContent: 'Academy'}), el('button', {type: 'button', textContent: 'Zurück', onclick: () => { akaAn = false; zeig(false) }})),
-    ...(a ? [el('button', {type: 'button', className: 'bespr', onclick: () => { tonStart(); besprechen(a) }}, el('b', {textContent: 'Letzte Partie besprechen'}), el('small', {textContent: `Gegen ${a.g}, ${a.e}`}))] : []),
-    ...KAPITEL.map(([n, t], k) => { const K = imKap(k), d = K.filter(i => g.has(i)).length, s = d === K.length ? 5 : Math.min(4, Math.ceil(d / K.length * 5 - 1e-9)); return el('button', {type: 'button', className: 'kap', onclick: () => { tonStart(); klack(1, .35); const w = K.find(i => !g.has(i)); d && d < K.length || !d && k ? lektion(w) : lektionen(k) }}, el('span', {}, el('b', {textContent: n}), el('small', {textContent: t})), el('span', {className: 'st', role: 'img', ariaLabel: `${d} von ${K.length} gelöst`}, ...[0, 1, 2, 3, 4].map(i => el('i', {className: i < s ? 'da' : ''})))) }));
+  m.replaceChildren(el('div', {className: 'akopf'}, el('h2', {textContent: 'Academy'}), el('button', {type: 'button', textContent: _t('Zurück'), onclick: () => { akaAn = false; zeig(false) }})),
+    ...(a ? [el('button', {type: 'button', className: 'bespr', onclick: () => { tonStart(); besprechen(a) }}, el('b', {textContent: _t('Letzte Partie besprechen')}), el('small', {textContent: _t('Gegen {0}, {1}', _w(a.g), a.e.replace(/^[a-z]+/, _w).replace(' zu ', SPRACHE.l === 'en' ? ' to ' : ' zu '))}))] : []),
+    ...KAPITEL.map(([n, t], k) => { const K = imKap(k), d = K.filter(i => g.has(i)).length, s = d === K.length ? 5 : Math.min(4, Math.ceil(d / K.length * 5 - 1e-9)); return el('button', {type: 'button', className: 'kap', onclick: () => { tonStart(); klack(1, .35); const w = K.find(i => !g.has(i)); d && d < K.length || !d && k ? lektion(w) : lektionen(k) }}, el('span', {}, el('b', {textContent: n}), el('small', {textContent: t})), el('span', {className: 'st', role: 'img', ariaLabel: _t('{0} von {1} gelöst', d, K.length)}, ...[0, 1, 2, 3, 4].map(i => el('i', {className: i < s ? 'da' : ''})))) }));
   m.scrollTop = 0; flug(menuKam('lehre'), 1.6);
 }
 
 // ---------- Academy: Partie besprechen ----------
 const an = {nr: 0}, chance = w => Math.abs(w) > 5e5 ? (w > 0 ? 98 : 2) : Math.max(5, Math.min(95, 100 / (1 + Math.exp(-w / 350))));
 function merkePartie(r) { // die letzte Partie mit eigener Seite, ohne den Eintrag „aufgegeben“
-  const ich = meine(), m = (modus === 'netz' ? NETZ.st.m : lokal).filter(t => t[0] !== 'R'); if (m.length < 6) return;
+  const ich = meine(), m = (modus === 'netz' ? NETZ.st.m : lokal).filter(t => !/^[RWX]/.test(t)); if (m.length < 6 || r.wie === 'abbruch') return;
   merk('tak-partie', JSON.stringify({m: m.join(' '), f: ich, g: modus === 'ki' ? ki.s[0].toUpperCase() + ki.s.slice(1) : NAMEN()[1 - ich], s: modus === 'ki' ? ki.s : 'mittel', e: (r.sieger < 0 ? 'unentschieden' : r.sieger === ich ? 'gewonnen' : 'verloren') + (r.wie === 'flach' ? ` ${r.punkte[ich]} zu ${r.punkte[1 - ich]}` : '')})) }
 async function besprechen(a) {
   anfang('analyse'); Object.assign(an, a, {zuege: a.m.split(' '), werte: [], sel: null, fertig: false}); const nr = ++an.nr, idx = an.zuege.map((_, i) => i).filter(i => (i & 1) === a.f && i > 1);
@@ -367,16 +367,16 @@ async function besprechen(a) {
   for (const i of idx) { const v = T.spiele(an.zuege.slice(0, i)), r = await frage(v, '', an.zuege[i]); if (nr !== an.nr || modus !== 'analyse') return; if (r) an.werte.push(deute(i, v, r)); anaHud() }
   an.fertig = true; an.stellen = [...an.werte].filter(x => x.verlust >= 15).sort((x, y) => y.verlust - x.verlust || x.i - y.i).slice(0, 3).sort((x, y) => x.i - y.i);
   const start = an.stellen.length ? an.stellen.reduce((x, y) => y.verlust > x.verlust ? y : x) : an.werte.reduce((x, y) => y.verlust > x.verlust ? y : x, an.werte[0]); klang([523, 659]); if (start) zeigStelle(start) }
-const artText = t => t[0] === 'S' ? 'Eine Mauer' : t[0] === 'C' ? 'Dein Schlussstein' : t.length === 2 ? 'Ein flacher Stein' : 'Ein Zug mit dem Stapel von ' + t.slice(1, 3), tat = t => t[0] === 'S' ? 'eine Mauer gestellt' : t[0] === 'C' ? 'den Schlussstein gesetzt' : t.length === 2 ? 'flach gelegt' : 'von ' + t.slice(1, 3) + ' aus gezogen';
+const artText = t => t[0] === 'S' ? _t('Eine Mauer') : t[0] === 'C' ? _t('Dein Schlussstein') : t.length === 2 ? _t('Ein flacher Stein') : _t('Ein Zug mit dem Stapel von ') + t.slice(1, 3), tat = t => t[0] === 'S' ? _t('eine Mauer gestellt') : t[0] === 'C' ? _t('den Schlussstein gesetzt') : t.length === 2 ? _t('flach gelegt') : _t('von {0} aus gezogen', t.slice(1, 3));
 function deute(i, v, r) { // Zahlen in Worte: nur, was die Rechnung wirklich hergibt
-  const t = an.zuege[i], f = an.f, n = T.zug(v, t), b = r.best, nb = T.zug(v, b), sofort = x => !x.res && T.kinder(x).some(([, q]) => q.res?.sieger === 1 - f), vor = chance(r.w), nach = chance(r.g), o = {i, t, b, vor, nach, verlust: vor - nach}, wo = ' auf dem leuchtenden Feld ', hat = `Du hast ${tat(t)} (roter Ring). `;
-  let ti = 'Guter Zug', tx = 'Der Computer hätte hier kaum etwas Besseres gefunden.', kap = 1;
-  if (b === t || o.verlust < 3) { if (n.res?.sieger === f) [ti, tx] = ['Der Siegzug', 'Damit war die Partie gewonnen.']; else if (sofort(n)) [ti, tx] = ['Nicht mehr zu retten', 'Hier half kein Zug mehr, der Fehler lag früher.'] }
-  else if (nb.res?.sieger === f) [ti, tx] = ['Sieg übersehen', hat + artText(b) + wo + (nb.res.wie === 'strasse' ? 'hätte deine Straße geschlossen.' : 'hätte nach flachen Steinen gewonnen.')], kap = nb.res.wie === 'flach' ? 4 : 1;
-  else if (sofort(n) && !sofort(nb)) [ti, tx] = ['Drohung übersehen', hat + artText(b) + wo + 'hätte die Niederlage im nächsten Zug verhindert.'];
-  else if (r.w > 5e5) [ti, tx] = ['Gewinn verpasst', hat + artText(b) + wo + 'hätte den Sieg erzwungen, egal was der Gegner antwortet.'];
-  else if (r.g < -5e5) [ti, tx] = ['Hier kippte die Partie', hat + 'Danach konnte der Gegner den Sieg erzwingen. Besser war das leuchtende Feld.'];
-  else [ti, tx] = [o.verlust >= 15 ? 'Hier war mehr drin' : 'Kleine Ungenauigkeit', hat + artText(b) + wo + (o.verlust >= 15 ? 'hält der Computer für deutlich stärker.' : 'wäre etwas stärker gewesen.')];
+  const t = an.zuege[i], f = an.f, n = T.zug(v, t), b = r.best, nb = T.zug(v, b), sofort = x => !x.res && T.kinder(x).some(([, q]) => q.res?.sieger === 1 - f), vor = chance(r.w), nach = chance(r.g), o = {i, t, b, vor, nach, verlust: vor - nach}, wo = _t(' auf dem leuchtenden Feld '), hat = _t('Du hast {0} (roter Ring). ', tat(t));
+  let ti = _t('Guter Zug'), tx = _t('Der Computer hätte hier kaum etwas Besseres gefunden.'), kap = 1;
+  if (b === t || o.verlust < 3) { if (n.res?.sieger === f) [ti, tx] = [_t('Der Siegzug'), _t('Damit war die Partie gewonnen.')]; else if (sofort(n)) [ti, tx] = [_t('Nicht mehr zu retten'), _t('Hier half kein Zug mehr, der Fehler lag früher.')] }
+  else if (nb.res?.sieger === f) [ti, tx] = [_t('Sieg übersehen'), hat + artText(b) + wo + (nb.res.wie === 'strasse' ? _t('hätte deine Straße geschlossen.') : _t('hätte nach flachen Steinen gewonnen.'))], kap = nb.res.wie === 'flach' ? 4 : 1;
+  else if (sofort(n) && !sofort(nb)) [ti, tx] = [_t('Drohung übersehen'), hat + artText(b) + wo + _t('hätte die Niederlage im nächsten Zug verhindert.')];
+  else if (r.w > 5e5) [ti, tx] = [_t('Gewinn verpasst'), hat + artText(b) + wo + _t('hätte den Sieg erzwungen, egal was der Gegner antwortet.')];
+  else if (r.g < -5e5) [ti, tx] = [_t('Hier kippte die Partie'), hat + _t('Danach konnte der Gegner den Sieg erzwingen. Besser war das leuchtende Feld.')];
+  else [ti, tx] = [o.verlust >= 15 ? _t('Hier war mehr drin') : _t('Kleine Ungenauigkeit'), hat + artText(b) + wo + (o.verlust >= 15 ? _t('hält der Computer für deutlich stärker.') : _t('wäre etwas stärker gewesen.'))];
   if (kap === 1) kap = b[0] === 'C' || /^\d/.test(b) && T.art(T.oben(v.b[T.feld(b.slice(1, 3))])) === 2 ? 3 : /^[2-5]/.test(b) ? 2 : 1;
   return Object.assign(o, {ti, tx, kap}) }
 function zeigStelle(o) {
@@ -385,29 +385,29 @@ function zeigStelle(o) {
   const j = zielFeld(o.t), [x, y] = STELLUNG.ort(j), g = SVG('g', {opacity: 0}); g.append(SVG('circle', {r: 2, fill: 'none', stroke: '#fff6ea', 'stroke-width': .62}), SVG('circle', {r: 2, fill: 'none', stroke: gut ? '#4d7a35' : '#c5301c', 'stroke-width': .36})); $('spur').append(g); spur = {m: [{p: [x, z.b[j].length * H, y], g}], t: performance.now()};
   klack(1, .3); anaHud(); hud(); spielBlick() }
 function anaHud() {
-  const o = an.sel, fort = `${an.werte.length} von ${an.alle.length}`; $('ana').replaceChildren(
-    el('div', {className: 'verl'}, ...an.alle.map((i, k) => { const w = an.werte.find(x => x.i === i), b = el('button', {type: 'button', disabled: !w || !an.fertig, ariaLabel: `Dein Zug ${(i >> 1) + 1}`, className: (o && o.i === i ? 'an ' : '') + (an.stellen?.includes(w) ? 'heikel' : ''), onclick: () => zeigStelle(w)}, el('i'), el('small', {textContent: an.alle.length < 13 || o?.i === i || an.stellen?.includes(w) ? (i >> 1) + 1 : ''})); b.firstChild.style.height = (w ? 6 + w.nach * .34 : 3) + 'px'; return b })),
-    el('p', {className: 'leg', textContent: an.fertig ? 'Deine Chancen nach jedem Zug (Schätzung)' : `Partie wird nachgerechnet: ${fort} Züge`}),
-    ...(o ? [el('h2', {textContent: `Zug ${(o.i >> 1) + 1}: ${o.ti}`}), el('p', {textContent: o.tx + (!an.stellen.length ? ' Grobe Fehler hat er in deiner Partie nicht gefunden.' : '')}), el('div', {className: 'row'}, el('button', {type: 'button', className: 'haupt', textContent: 'Ab hier neu versuchen', onclick: () => { const m = an.zuege.slice(0, o.i).join(' '); merk('tak-ki', JSON.stringify({m, f: an.f, s: an.s})); kiWeiter({m, f: an.f, s: an.s}) }}),
-      el('button', {type: 'button', textContent: an.stellen.length > 1 ? 'Nächste Stelle' : 'Academy', onclick: () => { if (an.stellen.length < 2) return akademie(); const k = an.stellen.indexOf(o); zeigStelle(an.stellen[(k + 1) % an.stellen.length]) }}), el('button', {type: 'button', textContent: 'Dazu üben', onclick: () => { const g = geschafft(), K = imKap(o.kap); lektion(K.find(i => !g.has(i)) ?? K[0]) }}))] : [])) }
+  const o = an.sel; $('ana').replaceChildren(
+    el('div', {className: 'verl'}, ...an.alle.map((i, k) => { const w = an.werte.find(x => x.i === i), b = el('button', {type: 'button', disabled: !w || !an.fertig, ariaLabel: _t('Dein Zug {0}', (i >> 1) + 1), className: (o && o.i === i ? 'an ' : '') + (an.stellen?.includes(w) ? 'heikel' : ''), onclick: () => zeigStelle(w)}, el('i'), el('small', {textContent: an.alle.length < 13 || o?.i === i || an.stellen?.includes(w) ? (i >> 1) + 1 : ''})); b.firstChild.style.height = (w ? 6 + w.nach * .34 : 3) + 'px'; return b })),
+    el('p', {className: 'leg', textContent: an.fertig ? _t('Deine Chancen nach jedem Zug (Schätzung)') : _t('Partie wird nachgerechnet: {0} von {1} Züge', an.werte.length, an.alle.length)}),
+    ...(o ? [el('h2', {textContent: _t('Zug {0}: {1}', (o.i >> 1) + 1, o.ti)}), el('p', {textContent: o.tx + (!an.stellen.length ? _t(' Grobe Fehler hat er in deiner Partie nicht gefunden.') : '')}), el('div', {className: 'row'}, el('button', {type: 'button', className: 'haupt', textContent: _t('Ab hier neu versuchen'), onclick: () => { const m = an.zuege.slice(0, o.i).join(' '); merk('tak-ki', JSON.stringify({m, f: an.f, s: an.s})); kiWeiter({m, f: an.f, s: an.s}) }}),
+      el('button', {type: 'button', textContent: an.stellen.length > 1 ? _t('Nächste Stelle') : 'Academy', onclick: () => { if (an.stellen.length < 2) return akademie(); const k = an.stellen.indexOf(o); zeigStelle(an.stellen[(k + 1) % an.stellen.length]) }}), el('button', {type: 'button', textContent: _t('Dazu üben'), onclick: () => { const g = geschafft(), K = imKap(o.kap); lektion(K.find(i => !g.has(i)) ?? K[0]) }}))] : [])) }
 function lokalStart() { const m = (lies('tak-lokal') || '').split(' ').filter(Boolean), s = T.spiele(m); lokal = s && !s.res ? m : []; anfang('lokal'); lade(lokal); hud(); spielBlick() }
 function lokalNeu() { lokal = []; merk('tak-lokal', null); anfang('lokal'); lade([]); hud(); spielBlick() }
 function netzStart() { anfang('netz'); lade(NETZ.st.m); if (location.hash !== '#raum-' + NETZ.code.toLowerCase()) try { history.replaceState(null, '', '#raum-' + NETZ.code.toLowerCase()) } catch {} hud(); spielBlick(); if (z.res) sieg() }
 let hatte = false, wegSeit = 0;
 NETZ.hoer({
   stand(w) { if (modus !== 'netz' || !NETZ.st) return; const m = NETZ.st.m;
-    if (w === 'zug' && m.length === zahl() + 1) { const t = m[m.length - 1]; if (ziehe(t)) { nr = m.length; gezogen(t); if (!z.res && amZug()) { if (document.hidden) verpasst = true; else setTimeout(() => klang([659, 880]), 420) } return } }
-    zu(); siegT = 0; clearTimeout(siegTimer); letzte = []; lade(m); nr = m.length; hud(); spielBlick(); if (z.res) sieg(); else if (!m.length && NETZ.st.b && NETZ.platz) { klang([392, 523]); toast('Los geht’s', meine() ? 'Du spielst Dunkel, dein Gegner beginnt' : 'Du spielst Hell und beginnst', 2600) } },
-  status() { const da = !!NETZ.gegner?.da; if (da) wegSeit = 0; else if (!wegSeit) { wegSeit = performance.now(); setTimeout(() => modus === 'netz' && hud(), 2600) } if (modus === 'netz') hud(); if (NETZ.messung.length) merk('tak-mess', JSON.stringify(NETZ.messung.slice(-60))); if (hatte !== !!NETZ.gegner?.da && modus === 'netz' && NETZ.st?.b && NETZ.platz) { hatte = !!NETZ.gegner?.da; if (z.ply || !hatte) toast('', hatte ? (NETZ.gegner.n || 'Dein Gegner') + ' ist da' : 'Dein Gegner ist gerade weg. Die Partie bleibt stehen.', 2600) } },
-  revanche(a, b) { if (revStand[0] !== a || revStand[1] !== b) { revStand = [a, b]; revK(); if (b && !a && z.res) toast('', 'Dein Gegner will eine Revanche') } }
+    if (w === 'zug' && m.length === zahl() + 1) { const t = m[m.length - 1], aus = z.res; if (ziehe(t)) { if (aus) { nr = m.length; $('ende').querySelector('.rev')?.remove(); const q = $('ende').querySelector('p'); if (q) q.textContent += ' ' + _t('Der Raum ist geschlossen.'); $('ende').querySelector('.row button')?.classList.add('haupt'); return toast('', NAMEN()[z.zu] + _t(' hat den Raum geschlossen'), 2600) } nr = m.length; gezogen(t); if (!z.res && amZug()) { if (document.hidden) verpasst = true; else setTimeout(() => klang([659, 880]), 420) } return } }
+    zu(); siegT = 0; clearTimeout(siegTimer); letzte = []; lade(m); nr = m.length; hud(); spielBlick(); if (z.res) sieg(); else if (!m.length && NETZ.st.b && NETZ.platz) { klang([392, 523]); toast(_t('Los geht’s'), meine() ? _t('Du spielst Dunkel, dein Gegner beginnt') : _t('Du spielst Hell und beginnst'), 2600) } },
+  status() { const da = !!NETZ.gegner?.da; if (da) wegSeit = 0; else if (!wegSeit) { wegSeit = performance.now(); setTimeout(() => modus === 'netz' && hud(), 2600) } if (modus === 'netz') hud(); if (NETZ.messung.length) merk('tak-mess', JSON.stringify(NETZ.messung.slice(-60))); if (hatte !== !!NETZ.gegner?.da && modus === 'netz' && NETZ.st?.b && NETZ.platz) { hatte = !!NETZ.gegner?.da; if (!NETZ.zu && (z.ply || !hatte)) toast('', hatte ? (NETZ.gegner.n || _t('Dein Gegner')) + _t(' ist da') : _t('Dein Gegner ist gerade weg. Die Partie bleibt stehen.'), 2600) } },
+  revanche(a, b) { if (revStand[0] !== a || revStand[1] !== b) { revStand = [a, b]; revK(); if (b && !a && z.res) toast('', _t('Dein Gegner will eine Revanche')) } }
 });
-let verpasst = false; document.addEventListener('visibilitychange', () => { if (!document.hidden && verpasst) { verpasst = false; if (modus === 'netz' && amZug()) { toast('Du bist am Zug', (NETZ.gegner?.n || 'Dein Gegner') + ' hat gezogen', 2600); klang([659, 880]) } } });
-let nr = 0; const zahl = () => z.ply + (z.res?.wie === 'aufgabe' ? 1 : 0);
+let verpasst = false; document.addEventListener('visibilitychange', () => { if (!document.hidden && verpasst) { verpasst = false; if (modus === 'netz' && amZug()) { toast(_t('Du bist am Zug'), (NETZ.gegner?.n || _t('Dein Gegner')) + _t(' hat gezogen'), 2600); klang([659, 880]) } } });
+let nr = 0; const zahl = () => z.ply + (z.mehr || 0);
 
 // ---------- Menü ----------
 const DEMO = {b3: [1, 0, 4], d3: [0, 1, 5], a5: [0], e5: [1], c5: [0], b4: [1], d4: [0], a1: [1], c1: [0, 0], e2: [1, 0], d1: [1]};
 const stell = (b, ply) => { const n = T.neu(); for (const k in b) { n.b[T.feld(k)] = b[k]; b[k].forEach(q => n.r[q & 1][q >> 1 === 2 ? 1 : 0]--) } n.ply = ply; return n };
-const P = [['auf', 'Raum öffnen', () => oeffnen()], ['zu', 'Raum beitreten', () => beitreten()], ['weiter', 'Letzter Raum', () => beitreten(NETZ.letzter())], ['lehre', 'Academy', () => akademie()], ['lokal', 'Ein Gerät', () => lokalStart()], ['regeln', 'Regeln', () => regeln()]];
+const P = [['auf', 'Raum öffnen', () => oeffnen()], ['zu', 'Raum beitreten', () => beitreten()], ['weiter', '', () => raumAuf()], ['lehre', 'Academy', () => akademie()], ['lokal', 'Ein Gerät', () => lokalStart()], ['regeln', 'Regeln', () => regeln()]];
 let seite = 'freund', gewaehlt = false, fahrt;
 const demo = () => { z = stell(DEMO, 10); brett(z) }, eintrag = id => P.find(q => q[0] === id);
 function oeffne(id) { tonStart(); if (id === 'kiweiter') return kiWeiter(kiStand()); if (id in STUFEN) return kiNeu(id, 0); eintrag(id)[2]() }
@@ -416,25 +416,66 @@ function fahr(id, ms = 1050) { clearTimeout(fahrt); klack(1, .35); flug(menuKam(
 const mk = (id, t, c = '') => el('button', {type: 'button', className: c, textContent: t, onclick: () => fahr(id)});
 // „Gegen“ steht fest, daneben Freunde oder Computer, darunter die Auswahl dazu
 function menue() {
-  const w = (s, t) => { const b = el('button', {type: 'button', textContent: t, ariaLabel: 'Gegen ' + t, onclick: () => seite === s && gewaehlt ? 0 : (klack(s === 'ki' ? .75 : 1, .5), zeigSeite(s))}); b.setAttribute('aria-pressed', s === seite); b.dataset.s = s; return b };
-  const a = seite === 'ki' && kiStand(), r = seite === 'freund' && NETZ.letzter(), g = lies('tak-gegner'), l = seite === 'ki' ? [['leicht', 'Leicht'], ['mittel', 'Mittel'], ['schwer', 'Schwer']] : [['auf', 'Raum öffnen'], ['zu', 'Beitreten'], ['lokal', 'Ein Gerät']];
-  const wahlen = el('div', {className: 'wahlen'}, ...(a ? [mk('kiweiter', 'Partie fortsetzen (' + a.s + ')', 'breit')] : r ? [mk('weiter', 'Letzter Raum ' + r + (g ? ' mit ' + g : ''), 'breit')] : []), ...l.map(([id, t]) => mk(id, t))); [...wahlen.children].forEach((b, i) => b.style.setProperty('--i', i));
-  const alt = $('menue').querySelector('.gegen'); if (alt) { for (const b of alt.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.s === seite); return $('menue').querySelector('.wahlen').replaceWith(wahlen) }
-  $('menue').replaceChildren(el('div', {className: 'gegen'}, el('span', {textContent: 'Gegen', ariaHidden: 'true'}), w('freund', 'Freunde'), w('ki', 'Computer')), wahlen, el('div', {className: 'klein'}, el('button', {type: 'button', textContent: 'Academy', onclick: () => { klack(1, .35); akademie() }}), mk('regeln', 'Regeln')));
+  const w = (s, t) => { const b = el('button', {type: 'button', textContent: t, ariaLabel: _t('Gegen ') + t, onclick: () => seite === s && gewaehlt ? 0 : (klack(s === 'ki' ? .75 : 1, .5), zeigSeite(s))}); b.setAttribute('aria-pressed', s === seite); b.dataset.s = s; return b };
+  const a = seite === 'ki' && kiStand(), l = seite === 'ki' ? [['leicht', _t('Leicht')], ['mittel', _t('Mittel')], ['schwer', _t('Schwer')]] : [['auf', _t('Raum öffnen')], ['zu', _t('Beitreten')], ['lokal', _t('Ein Gerät')]];
+  const wahlen = el('div', {className: 'wahlen'}, ...(a ? [mk('kiweiter', _t('Partie fortsetzen ({0})', _w(a.s)), 'breit')] : []), ...l.map(([id, t]) => mk(id, t))); [...wahlen.children].forEach((b, i) => b.style.setProperty('--i', i));
+  const alt = $('menue').querySelector('.gegen'); if (alt) { for (const b of alt.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.s === seite); $('menue').querySelector('.wahlen').replaceWith(wahlen); return raumBox(true) }
+  $('menue').replaceChildren(el('div', {className: 'gegen'}, el('span', {textContent: _t('Gegen'), ariaHidden: 'true'}), w('freund', _t('Freunde')), w('ki', 'Computer')), el('div', {id: 'raeume'}), wahlen, el('div', {className: 'klein'}, el('button', {type: 'button', textContent: 'Academy', onclick: () => { klack(1, .35); akademie() }}), mk('regeln', _t('Regeln')))); raumBox(false);
 }
-function zeigSeite(s) { clearTimeout(fahrt); seite = s; gewaehlt = true; menue(); flug(menuKam(s), 1.7) }
-function zeig(still) { clearTimeout(fahrt); gewaehlt = akaAn = false; $('menue').className = ''; document.body.classList.remove('akab'); menue(); flug(menuKam('duell'), still ? .01 : 1.7) }
+function zeigSeite(s) { clearTimeout(fahrt); seite = s; gewaehlt = true; menue(); flug(menuKam(s), 1.7); boxLos(); if (s === 'freund') nachsehen(200) }
+
+// ---------- Raumliste ----------
+const TAG = 864e5, STANDE = new Map();
+function raumInfo(e) { // Text, Reihenfolge und was das Entfernen bedeutet
+  if (!e.st) return {t: _t('Raum ') + e.c, k: 1, art: 'W', x: _t('Entfernen')};
+  const s = e.c + e.st.g + e.st.m.join(' '), f = e.st.f === e.p ? 0 : 1, n = e.n || _t('Gegner'); let z = STANDE.get(s); if (!z) STANDE.set(s, z = T.spiele(e.st.m) || T.neu());
+  const weg = {k: 3, art: 'W', x: _t('Entfernen')}, r = z.res; if (!e.st.b) return {...weg, k: z.zu !== undefined ? 3 : 2, t: _t('Wartet auf Mitspieler, Raum {0}', e.c)};
+  if (r) return {...weg, t: r.wie === 'abbruch' ? _t('Partie abgebrochen') : r.sieger < 0 ? _t('Unentschieden') : r.wie === 'aufgabe' ? (r.sieger === f ? n + _t(' hat aufgegeben') : _t('Du hast aufgegeben')) : r.sieger === f ? _t('Du hast gewonnen') : n + _t(' hat gewonnen')};
+  const a = Date.now() - e.t, h = Math.floor(a / 36e5), d = Math.floor(a / TAG), seit = d > 1 ? _t(', seit {0} Tagen', d) : d ? _t(', seit gestern') : h > 1 ? _t(', seit {0} Stunden', h) : '', ich = T.dran(z) === f;
+  return {k: ich ? 0 : 1, dran: ich, t: (ich ? _t('Du bist am Zug') : n + _t(' ist am Zug')) + seit, ...(!ich && a >= 7 * TAG ? {art: 'X', x: _t('Ohne Verlierer beenden')} : {art: 'W', x: _t('Aufgeben und entfernen')})};
+}
+let raumC = '', scharf = 0, boxLos = () => {};
+function raumBox(sanft) {
+  const box = $('raeume'); if (!box) return; const h0 = box.offsetHeight, y = box.querySelector('.rl')?.scrollTop || 0; clearTimeout(scharf); box.getAnimations().forEach(a => a.cancel());
+  const R = seite === 'freund' ? NETZ.raeume().map(e => ({e, i: raumInfo(e)})).sort((a, b) => a.i.k - b.i.k || (a.i.k ? b.e.t - a.e.t : a.e.t - b.e.t)) : [], n = R.filter(r => r.i.dran).length;
+  const fertig = () => { box.replaceChildren(...(R.length ? [inhalt] : [])); const l = box.querySelector('.rl'); if (l) { l.scrollTop = y; rollt(l) } };
+  const inhalt = el('div', {className: 'rin'}, ...(R.length > 3 ? [el('p', {className: 'zahl'}, _t('{0} Partien', R.length), ...(n ? [el('b', {textContent: _t(', bei {0} bist du dran', n)})] : []))] : []), el('div', {className: 'rl', onscroll: e => rollt(e.currentTarget)}, ...R.map(({e, i}) => zeile(e, i))), el('i', {className: 'balken'}));
+  box.inert = !R.length; if (R.length || !sanft || ruhe) fertig(); box.style.height = R.length ? 'auto' : '0px'; const h1 = R.length ? box.offsetHeight : 0; box.style.height = h1 + 'px';
+  boxLos = () => { boxLos = () => {}; if (!sanft || ruhe || h0 === h1) return fertig(); const a = box.animate([{height: h0 + 'px', opacity: h0 ? 1 : 0}, ...(h1 ? [] : [{opacity: 0, offset: .55}]), {height: h1 + 'px', opacity: h1 ? 1 : 0}], {duration: 550, easing: 'cubic-bezier(.65,0,.35,1)'}); a.onfinish = () => R.length || fertig() };
+}
+function rollt(l) { const m = l.scrollHeight - l.clientHeight, y = Math.max(0, Math.min(m, l.scrollTop)), b = l.nextSibling; l.style.setProperty('--a', Math.min(28, y) + 'px'); l.style.setProperty('--z', Math.min(40, m - y) + 'px'); b.hidden = m < 2; if (m > 1) { const g = Math.max(28, l.clientHeight ** 2 / l.scrollHeight); b.style.height = g + 'px'; b.style.top = l.offsetTop + y / m * (l.clientHeight - g) + 'px' } }
+function zeile(e, i) {
+  const n = e.st && !e.st.b ? _t('Noch frei') : e.n || (e.st ? _t('Gegner') : _t('Raum ') + e.c), d = el('div', {className: 'raum'}), x = el('button', {type: 'button', className: 'x', textContent: '×', ariaLabel: n + ': ' + i.x});
+  const auf = el('button', {type: 'button', className: 'auf' + (i.dran ? ' dran' : ''), onclick: () => { raumC = e.c; fahr('weiter', 700) }}, el('b', {textContent: n}), el('small', {textContent: i.t}));
+  const ruhig = () => { d.classList.remove('scharf'); x.textContent = '×' };
+  x.onclick = () => { clearTimeout(scharf); if (!d.classList.contains('scharf')) { document.querySelectorAll('.raum.scharf .x').forEach(b => b.ruhig()); d.classList.add('scharf'); x.textContent = i.x; klack(.8, .3); scharf = setTimeout(ruhig, 4000); return }
+    klack(.5, .5); d.inert = true; const los = async () => { const w = NETZ.entfernen(e.c, i.art); raumBox(true); flug(menuKam(gewaehlt ? 'freund' : 'duell'), .9); boxLos(); if (await w) listeNeu() }; if (ruhe) return los(); d.animate([{height: d.offsetHeight + 'px', opacity: 1}, {height: '0px', opacity: 0}], {duration: 260, easing: 'ease-in-out', fill: 'forwards'}).onfinish = los };
+  x.ruhig = ruhig; d.append(auf, x); return d;
+}
+async function raumAuf() { const c = raumC; karte(_t('Raum ') + c, [p(_t('Raum wird gesucht …'))], []); const x = await NETZ.beitreten(c); if (!x) { zu(); return netzStart() } if (x === 'kanal') return karte(_t('Keine Verbindung'), [p(_t(KEIN))]); karte(_t('Raum ') + c, [p(x)], [[_t('Schließen'), zu], [_t('Aus der Liste entfernen'), () => { zu(); NETZ.entfernen(c, 'W'); listeNeu() }, 'zart']]) }
+// Im Menü regelmäßig nachsehen, ob jemand gezogen hat. Die Liste baut sich nur um, wenn sich etwas geändert hat.
+const imMenue = () => modus === 'menu' && !akaAn && seite === 'freund' && $('raeume');
+const listeNeu = () => { if (!imMenue() || document.querySelector('.raum.scharf')) return; raumBox(true); flug(menuKam(gewaehlt ? 'freund' : 'duell'), .9); boxLos() };
+let nachT; function nachsehen(ms = 12000) { clearTimeout(nachT); nachT = setTimeout(async () => { if (imMenue() && !document.hidden && $('load').classList.contains('bereit')) { if (await NETZ.aufraeumen()) listeNeu(); if (await NETZ.blick()) listeNeu() } nachsehen() }, ms) }
+document.addEventListener('visibilitychange', () => document.hidden || nachsehen(300));
+function zeig(still) { clearTimeout(fahrt); gewaehlt = akaAn = false; $('menue').className = ''; document.body.classList.remove('akab'); menue(); flug(menuKam('duell'), still ? .01 : 1.7); nachsehen(1500) }
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('pop').hidden) zu(); else if (wahl) $('ab').click() } else if (modus === 'menu' && $('pop').hidden && !akaAn && /^Arrow(Left|Right)$/.test(e.key)) { const n = e.key === 'ArrowRight' ? 'ki' : 'freund'; if (n !== seite) zeigSeite(n) } });
 function insMenu() { if (modus === 'netz') { NETZ.verlassen(); try { history.replaceState(null, '', '#') } catch {} } anfang('menu'); document.body.classList.add('menu'); $('load').hidden = false; demo(); S.hl.fill(0); zeig(false) }
-const uhr = () => $('uhr').textContent = new Date().toLocaleTimeString('de-AT', {hour: '2-digit', minute: '2-digit'}); uhr(); setInterval(uhr, 10000);
-const tonT = () => $('mton').textContent = tonAn ? 'Ton aus' : 'Ton an'; tonT(); $('mton').onclick = () => { tonAn = !tonAn; merk('tak-ton', tonAn ? '1' : '0'); tonStart(); tonT(); setTimeout(() => klack(), 60) };
-$('mname').onclick = () => karte('Dein Name', [p('So sieht dich dein Gegner.'), feldN()], [['Speichern', () => { name(); zu() }]]);
+const uhr = () => $('uhr').textContent = new Date().toLocaleTimeString(SPRACHE.l === 'en' ? 'en-GB' : 'de-AT', {hour: '2-digit', minute: '2-digit'}); uhr(); setInterval(uhr, 10000);
+const tonT = () => $('mton').textContent = tonAn ? _t('Ton aus') : _t('Ton an'); tonT(); $('mton').onclick = () => { tonAn = !tonAn; merk('tak-ton', tonAn ? '1' : '0'); tonStart(); tonT(); setTimeout(() => klack(), 60) };
+$('mname').onclick = () => karte(_t('Dein Name'), [p(_t('So sieht dich dein Gegner.')), feldN()], [[_t('Speichern'), () => { name(); zu() }]]);
+
+// ---------- Sprache ----------
+const spr = () => ['de', 'en'].forEach(l => $('spr').querySelector('.' + l).classList.toggle('an', SPRACHE.l === l));
+function sprache(l) { SPRACHE.setze(l); spr(); tonT(); uhr(); $('spr').setAttribute('aria-label', l === 'en' ? 'Sprache: auf Deutsch umschalten' : 'Language: switch to English') }
+$('spr').onclick = () => { const l = SPRACHE.l === 'en' ? 'de' : 'en'; merk('tak-sprache', l); sprache(l); klack(1.1, .4); if (akaAn) return akademie(); $('menue').replaceChildren(); menue(); flug(menuKam(gewaehlt ? seite : 'duell'), .6) };
+sprache(SPRACHE.l);
 
 // ---------- Geheimmenü: fünfmal auf das Logo tippen ----------
 let tl = 0, tz = 0; $('logo').onclick = () => { const n = Date.now(); tz = n - tl < 700 ? tz + 1 : 1; tl = n; if (tz >= 5) { tz = 0; geheim() } };
 const SZ = {'Straße aus Kalkstein': [{a3: [0], b3: [0], c3: [1, 1, 0], c4: [1, 0], e3: [0], d3: [1], d4: [0, 1, 0], b2: [1], a5: [1], b5: [3], d1: [1]}, 10, ['3d4-3']], 'Straße aus Basalt': [{c1: [1], c2: [0, 1], c3: [1], c5: [1], b4: [0, 0, 5], a2: [0], b2: [0], d3: [0], e4: [2], d2: [0]}, 11, ['2b4>2']],
   'Mauer brechen': [{a3: [0, 1, 0, 4], b3: [1], c3: [0], d3: [3], e3: [0], d2: [1], d4: [1]}, 10, ['3a3>111']], 'Elf Steine hoch': [{c3: [0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 4], c1: [1], a3: [1], e4: [3], b5: [1], d2: [0]}, 10, ['5c3-32']]};
-function geheim() { karte('Geheimmenü', [p('Szenen zum Ansehen.')], [...Object.entries(SZ).map(([t, [b, ply, m]]) => [t, () => { zu(); anfang('lokal'); schau = true; z = stell(b, ply); brett(z); hud(); spielBlick(); flug({ziel: [0, .2, 0], dreh: .5, neig: .52, abst: hochkant() ? 17 : 9, bild: .56, v: 0, h: 0, bl: .02}, 1.6); setTimeout(() => { if (!schau) return; ziehe(m[0]); gezogen(); if (!z.res) setTimeout(() => schau && geheim(), 3200) }, 2100) }]), ['Schließen', () => { zu(); if (modus !== 'menu') insMenu() }, 'zart']]) }
+function geheim() { karte(_t('Geheimmenü'), [p(_t('Szenen zum Ansehen.'))], [...Object.entries(SZ).map(([t, [b, ply, m]]) => [_t(t), () => { zu(); anfang('lokal'); schau = true; z = stell(b, ply); brett(z); hud(); spielBlick(); flug({ziel: [0, .2, 0], dreh: .5, neig: .52, abst: hochkant() ? 17 : 9, bild: .56, v: 0, h: 0, bl: .02}, 1.6); setTimeout(() => { if (!schau) return; ziehe(m[0]); gezogen(); if (!z.res) setTimeout(() => schau && geheim(), 3200) }, 2100) }]), [_t('Schließen'), () => { zu(); if (modus !== 'menu') insMenu() }, 'zart']]) }
 
 // ---------- Start ----------
 mass(); demo(); zeig(true); NETZ.start(); requestAnimationFrame(schleife); LADE('', 100);

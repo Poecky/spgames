@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>TAK</title>
+<script>window.SPR=(()=>{let l;try{l=localStorage.getItem('tak-sprache')}catch{}return l==='de'||l==='en'?l:/^de/i.test(navigator.language||'de')?'de':'en'})();document.documentElement.lang=SPR</script>
 <meta name="description" content="Brettspiel für zwei: online mit Raumcode, am selben Gerät oder gegen den Computer.">
 <meta property="og:title" content="TAK">
 <meta property="og:description" content="Bau deine Straße von Rand zu Rand. Mit Raumcode gegen Freunde oder gegen den Computer.">
@@ -11,9 +12,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" media="print" onload="this.media='all'">
-<meta name="claude:search" content="Brettspiel Tak auf 5 mal 5 Feldern: zu zweit online mit Raumcode, am selben Gerät oder gegen den Computer in drei Stufen, dazu eine Academy mit Lektionen, Aufgaben, Tipps und der Besprechung der letzten Partie. Man legt flache Steine, Mauern und einen Schlussstein, bewegt Stapel und baut eine Straße von Rand zu Rand. 3D-Szene mit Kalkstein und Basalt auf einem Holzbrett im Garten. Strategiespiel, abstraktes Brettspiel, Multiplayer.">
+<meta name="claude:search" content="Brettspiel Tak auf 5 mal 5 Feldern: zu zweit online mit Raumcode, am selben Gerät oder gegen den Computer in drei Stufen, dazu eine Academy mit Lektionen, Aufgaben, Tipps und der Besprechung der letzten Partie. Man legt flache Steine, Mauern und einen Schlussstein, bewegt Stapel und baut eine Straße von Rand zu Rand. 3D-Szene mit Kalkstein und Basalt auf einem Holzbrett im Garten. Strategiespiel, abstraktes Brettspiel, Multiplayer. Auf Deutsch und Englisch. Tak board game in German and English: online with a room code, on one device or against the computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
+@property --mh{syntax:'<length>';inherits:true;initial-value:0px}
 :root{color-scheme:dark;--ink:#fff6ea;--glas:rgba(22,21,14,.58);--gold:#ffd28a;--fs:"Marcellus","Trajan Pro",Optima,Palatino,Georgia,serif;--rand:max(24px,5vw,env(safe-area-inset-left));--o:max(12px,env(safe-area-inset-top));--u:max(12px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1c12;color:var(--ink);font:500 16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -25,7 +27,7 @@ button:disabled{opacity:.42;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Laden und Menü */
-#load{position:fixed;inset:0;z-index:5;overflow:hidden;overflow:clip;--w:clamp(118px,17vw,196px);transition:opacity .5s}
+#load{position:fixed;inset:0;z-index:5;overflow:hidden;overflow:clip;--w:clamp(118px,17vw,196px);transition:opacity .5s,--mh .55s cubic-bezier(.65,0,.35,1)}
 #bilder{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%);transition:opacity 1.2s}
 #bilder i{position:absolute;inset:0;background-position:50% 50%;background-size:100% 100%}
 #leer{background-image:url(laden-quer-0.webp)}#steine,#steine b{position:absolute;inset:0}#steine b{inset:auto;visibility:hidden;background-repeat:no-repeat;will-change:transform}
@@ -37,6 +39,7 @@ button:disabled{opacity:.42;cursor:default}
 #kopf{position:absolute;top:var(--o);left:var(--rand);right:var(--rand);display:flex;align-items:center;gap:6px;z-index:2}
 #kopf h1{margin:0 auto 0 -6px;line-height:0}#kopf h1 img{height:74px;width:auto}
 #kopf button{background:none;padding:0 12px;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.8);white-space:nowrap}#kopf button:hover{background:rgba(255,246,234,.16)}
+#spr{display:flex;align-items:center;gap:10px}#spr span{line-height:20px;padding:2px 0 0;color:#cfc2a6;border-bottom:2px solid transparent}#spr .an{color:var(--ink);font-weight:600;border-color:var(--gold)}
 #uhr{font-size:17px;font-variant-numeric:tabular-nums;padding-left:10px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 #warte{position:absolute;left:var(--rand);bottom:max(26px,8vh);z-index:2;transition:opacity .5s}
 #warte img{display:block;width:min(74vw,470px);height:auto;margin-left:-8px}
@@ -48,13 +51,19 @@ button:disabled{opacity:.42;cursor:default}
 #menue .gegen button{height:52px;padding:0;border-radius:0;background:linear-gradient(var(--gold),var(--gold)) 50% calc(100% - 4px)/0 3px no-repeat;font:inherit;color:#cfc2a6;text-shadow:inherit;transition:color .3s,background-size .4s cubic-bezier(.2,.8,.2,1)}#menue .gegen button[aria-pressed=true]{color:var(--ink);background-size:100% 3px}
 .wahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}#menue .wahlen button{min-height:50px;padding:0 3px;font-size:clamp(13px,3.85vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;background:rgba(28,25,14,.62);box-shadow:inset 0 0 0 1px rgba(255,230,180,.38);animation:rein .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*60ms)}
 #menue .wahlen .breit{grid-column:1/-1;background:var(--ink);color:#2a2113;text-shadow:none}
+#raeume{position:relative;overflow:hidden;margin:0 -12px;padding:0 12px}.rin{padding-top:10px}.zahl{margin:0;height:28px;font-size:14px;line-height:22px;color:#e6d9bf;text-align:center}.zahl b{color:var(--gold);font-weight:600}
+.rl{max-height:min(203px,100dvh - 400px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 var(--a,0px),#000 calc(100% - var(--z,0px)),transparent);mask:linear-gradient(transparent,#000 var(--a,0px),#000 calc(100% - var(--z,0px)),transparent)}.rl::-webkit-scrollbar{display:none}
+.raum{display:flex;align-items:center;height:58px;overflow:hidden;border-top:1px solid rgba(255,230,180,.28)}.raum:first-child{border-color:transparent}#menue .raum button{padding:0;background:none}
+#menue .raum .auf{flex:1;display:grid;align-content:center;gap:1px;height:57px;border-radius:0;text-align:left;line-height:1.3}.raum b,.raum small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.raum b{font-size:17px;font-weight:600}.raum small{font-size:14px;color:#e6d9bf}.raum .dran small{color:var(--gold);font-weight:600}
+#menue .raum .x{flex:none;width:48px;height:48px;margin-right:-12px;font-size:24px;line-height:1;color:#cfc2a6}#menue .raum.scharf .x{width:auto;height:44px;margin:0 2px 0 10px;padding:0 14px;background:#a5301c;color:#fff6ea;font-size:15px;font-weight:600;text-shadow:none}
+.balken{position:absolute;right:2px;width:3px;border-radius:2px;background:rgba(255,230,180,.5)}
 .klein{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(12px,5.6vw,22px)}.klein button{background:none;padding:0;font-size:clamp(14px,3.85vw,15px);color:#e6d9bf}
 @keyframes rein{from{opacity:0;transform:translateY(14px)}}
 .bereit #wahl{visibility:visible}.bereit #warte,.bereit #bilder{opacity:0;pointer-events:none}#load:not(.bereit) #kopf{visibility:hidden}
 .bereit #kopf{animation:oben .7s both}.bereit #menue{animation:steig .7s cubic-bezier(.2,.8,.2,1) .1s backwards}
 @keyframes steig{from{opacity:0;transform:translateY(70px)}}@keyframes oben{from{opacity:0;transform:translateY(-20px)}}
 @media (orientation:landscape){#menue{max-width:calc(var(--rand) + 430px)}#schatten{background:linear-gradient(90deg,rgba(14,13,7,.92),rgba(14,13,7,.8) 44%,transparent 72%)}}
-@media (max-height:480px) and (orientation:landscape){#kopf h1 img{height:46px}#wahl{bottom:max(6px,env(safe-area-inset-bottom))}.klein button{min-height:40px}}
+@media (max-height:480px) and (orientation:landscape){.rl{max-height:calc(100dvh - 250px)}.zahl{display:none}.rin{padding-top:4px}#kopf h1 img{height:46px}#wahl{bottom:max(6px,env(safe-area-inset-bottom))}.klein button{min-height:40px}}
 @media (orientation:portrait){#schatten{background:linear-gradient(transparent calc(100% - var(--mh,50vh) - 90px),rgba(14,13,7,.74) calc(100% - var(--mh,50vh) + 24px),rgba(12,11,6,.94));transition:none}#bilder{width:max(100vw,56.25vh);aspect-ratio:9/16}#leer{background-image:url(laden-hoch-0.webp)}
  #kopf{justify-content:flex-end}#kopf h1 img{position:absolute;left:0;top:52px;width:min(52vw,230px);height:auto}#uhr{display:none}#kopf button:last-of-type{margin-right:-12px}}
 
@@ -82,7 +91,7 @@ button:disabled{opacity:.42;cursor:default}
 #lb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#lb button{padding:4px 8px;line-height:1.2}#lb:not(:empty){margin-top:9px}#lb button{background:none;color:#33281a;box-shadow:inset 0 0 0 2px #a8956e;font-size:15px}#lb .haupt{background:#33281a;color:#f4ead6;box-shadow:none}
 .lehrt .sp{display:none}.lehrt #lehr{display:block}.lehrt #mb{align-self:start}.lehrt #stapel{top:auto;bottom:calc(var(--u) + 130px)}
 #unten{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:var(--u);max-width:560px;margin:auto;display:grid;gap:8px;text-align:center}
-#hinw{justify-self:center;background:var(--glas);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.3;max-width:100%}
+#hinw{white-space:pre-line;text-wrap:balance;justify-self:center;background:var(--glas);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.3;max-width:100%}
 #arten,#tun{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 #arten button{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 6px;min-height:54px;font-size:14px;line-height:1.15;text-align:left}#arten svg{width:26px;height:26px;flex:none}#arten small{display:block;font-size:13px;opacity:.8}
 #arten button[aria-pressed=true]{background:var(--ink);color:#2a2113}
@@ -108,6 +117,7 @@ button:disabled{opacity:.42;cursor:default}
 #spur{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;font-family:"Avenir Next",Avenir,system-ui,sans-serif;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.menu #spur{visibility:hidden}
 #ende{background:#f4ead6;color:#33281a;border-radius:14px;padding:14px 16px 16px;box-shadow:0 8px 34px rgba(0,0,0,.4);animation:rein .4s cubic-bezier(.2,.8,.2,1) both}#ende h2{font:400 27px/1.15 var(--fs);margin:0 0 4px}#ende p{margin:0;font-size:15px;line-height:1.35}#ende .rat{margin-top:8px;padding-top:8px;border-top:1px solid #d9c9a6;color:#5a451f}#ende .row{margin-top:12px}#ende .row button{background:none;color:#33281a;box-shadow:inset 0 0 0 2px #b9a681}#ende .row .haupt{background:#33281a;color:#f4ead6;box-shadow:none}
 #card button.stufe{display:grid;place-items:start;width:100%;text-align:left;margin:0 0 8px;padding:10px 16px}#card .stufe b{display:block;font-size:18px}#card .stufe small{font-size:14px;opacity:.85}#card .lek{display:block;width:100%;text-align:left;margin:0 0 6px;background:#e6d8b8;color:#33281a}#card .lek.da::after{content:'gelöst';float:right;color:#4d7a35;font-weight:600}
+html[lang=en] #card .lek.da::after{content:'solved'}
 #card input{display:block;width:100%;height:50px;margin:4px 0 12px;border:2px solid #b9a681;border-radius:8px;background:#fffaf0;color:#33281a;font:600 18px/1 inherit;padding:0 12px;-webkit-user-select:text;user-select:text}
 #card input.code{font-size:28px;letter-spacing:.18em;text-transform:uppercase;text-align:center}
 .gross{font:400 52px/1.1 var(--fs);letter-spacing:.12em;text-align:center;margin:6px 0;-webkit-user-select:all;user-select:all}
@@ -123,11 +133,12 @@ button:disabled{opacity:.42;cursor:default}
 <div id="unten"><button id="netz" hidden></button><div id="hinw" role="status"></div><div id="ende" role="status" hidden></div><div id="ana"></div><a id="ruf" class="knopf haupt" target="_blank" rel="noopener" hidden>Per WhatsApp Bescheid geben</a><button id="zur" hidden>Zug zurücknehmen</button><div id="arten"></div><div id="tun"><button id="ab">Abbrechen</button><button id="rest">Alle ablegen</button><button id="ok" class="haupt">Zug setzen</button></div></div>
 
 <div id="load"><div id="bilder"><i id="leer"></i><div id="steine"></div></div><div id="schatten"></div>
-<div id="kopf"><h1 id="logo"><img src="logo.webp" width="900" height="360" alt="TAK"></h1><button id="mton">Ton an</button><button id="mname">Name</button><span id="uhr"></span></div>
+<div id="kopf"><h1 id="logo"><img src="logo.webp" width="900" height="360" alt="TAK"></h1><button id="spr"><span class="de">DE</span><span class="en">EN</span></button><button id="mton">Ton an</button><button id="mname">Name</button><span id="uhr"></span></div>
 <div id="warte"><img src="logo.webp" width="900" height="360" alt="TAK"><span>Bau deine Straße</span><p id="msg" role="status">Das Brett wird aufgelegt</p></div>
 <div id="wahl"><nav id="menue" aria-label="Menü"></nav></div></div>
 <div id="pop" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 <script>
+if(SPR==='en'){document.querySelector('#warte span').textContent='Build your road';document.getElementById('msg').textContent='Setting up the board'}
 // Ladebild: Der Fortschritt lässt fünf Steine aufs Brett fallen, bis die Straße von Rand zu Rand steht.
 // Je Teil: Lage und Größe in %, Ausschnitt im Bogen, bei Stein und Schatten dazu der Startversatz des Falls.
 {const TEILE={"quer":[[25.375,43.778,9.188,7.222,649.66,604.615,38.738,98.78,86.0,-37.669],[35.938,41.444,8.75,9.333,682.143,467.857,0.0,77.023,86.204,-29.149],[46.188,43.889,8.625,6.889,692.029,633.871,56.548,97.885,83.298,-39.492],[56.437,43.778,9.188,7.444,649.66,586.567,20.297,99.387,74.297,-36.544],[66.188,43.889,10.125,7.667,589.506,569.565,0.0,100.0,63.878,-35.485],[25.188,41.667,8.188,9.0,729.008,485.185,17.233,76.282,-12.234,-183.036],[35.188,41.667,8.375,8.889,712.687,491.25,33.496,76.038,-5.98,-185.324],[46.062,41.778,7.625,8.778,782.787,497.468,66.747,75.796,0.0,-187.669],[56.5,41.889,8.062,8.667,740.31,503.846,82.324,75.556,6.212,-190.076],[66.562,41.778,8.938,8.889,667.832,491.25,50.616,76.038,11.207,-185.324],[18.25,47.0,59.688,26.0,100.0,167.949,0,1.258]],"hoch":[[14.568,44.306,12.963,4.444,797.143,390.625,70.492,96.237,85.728,-38.2],[28.889,44.306,13.457,4.306,767.89,403.226,85.577,95.213,80.943,-39.433],[44.444,44.375,12.716,4.306,812.621,403.226,100.0,95.213,83.924,-39.433],[59.506,44.306,13.21,4.722,782.243,367.647,55.753,98.352,79.118,-35.953],[73.58,44.375,14.444,4.792,715.385,362.319,14.028,98.895,70.829,-35.432],[14.444,43.542,11.235,5.0,919.78,347.222,84.987,0.0,-8.006,-134.651],[28.642,43.611,11.975,4.931,862.887,352.113,98.243,0.0,-3.755,-136.548],[44.321,43.681,11.111,4.792,930.0,362.319,29.451,98.895,0.0,-140.506],[59.506,43.681,11.481,4.792,900.0,362.319,41.935,98.895,3.917,-140.506],[74.321,43.611,12.222,4.931,845.455,352.113,0.0,100.0,7.359,-136.548],[10.0,47.5,78.025,12.292,132.437,141.243,0.0,0.0]]},$=i=>document.getElementById(i),hoch=matchMedia('(orientation:portrait)'),DREH=[-5,4,-3,6,-4];let ziel=0,ist=0,da=0,fertig=false;
@@ -137,6 +148,6 @@ const z=()=>{ist=Math.min(ziel,ist+2.6);while(da<5&&ist>=da*20+12)fall();if(da<5
 hoch.addEventListener('change',auf);const bild=new Image;bild.src=auf();Promise.race([bild.decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(z);
 window.LADE=(t,p)=>{if(t)$('msg').textContent=t;ziel=Math.max(ziel,p)}}
 </script>
-<script src="regeln.js?v=612d27c6"></script><script src="szene.js?v=78e50698"></script><script src="stellung.js?v=2f9141ee"></script><script src="server.js?v=a9f5d9e9"></script><script src="netz.js?v=0321e925"></script><script src="lehre.js?v=41ac0b58"></script><script src="academy.js?v=b9e13868"></script><script src="spiel.js?v=9a23d742"></script>
+<script src="regeln.js?v=da6d6974"></script><script src="sprache.js?v=7f15ba8a"></script><script src="szene.js?v=bdbb6d65"></script><script src="stellung.js?v=2f9141ee"></script><script src="server.js?v=a9f5d9e9"></script><script src="netz.js?v=038e8d06"></script><script src="lehre.js?v=41ac0b58"></script><script src="academy.js?v=b9e13868"></script><script src="spiel.js?v=a0ea1a75"></script>
 <script>addEventListener('load',()=>setTimeout(()=>fetch('/holen.php').catch(()=>{}),4000)) // Server schaut nach neuer Version</script>
 </body></html>
