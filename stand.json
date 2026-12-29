@@ -1,0 +1,106 @@
+{
+ "version": "2026-12-29 19:22 UTC, Fünf Spiele, TAK online",
+ "commit": "767f6f181debc13bfb80801871066993d60bdfa2",
+ "dateien": {
+  "index.html": {
+   "sha256": "d0b638d132f1f11eb0575d69e9e119ad91cc659c3e790fe0c8382834408a5394",
+   "bytes": 9283
+  },
+  "m/logo-tak.webp": {
+   "sha256": "067130ea799fc69b8ebb9d2d9a74ed23ba82d37e7794a6f97ac1558a3a71f1cf",
+   "bytes": 43918
+  },
+  "m/tak3-hoch.jpg": {
+   "sha256": "f930e2f57d4516ffec74a94973ddea610948e67e8a1dd7b5830f4e8be4268fd9",
+   "bytes": 39052
+  },
+  "m/tak3-hoch.mp4": {
+   "sha256": "901e1ff1258afd65ea48ab09727a5336ae17d8b8772389d17a925a366b0a19d6",
+   "bytes": 2880436
+  },
+  "m/tak3-klein.jpg": {
+   "sha256": "bf8a3d1504d8ceb44b8f7e21436f83b614ae52b228b6c530bff036d53fc2c6c8",
+   "bytes": 26171
+  },
+  "m/tak3-quer.jpg": {
+   "sha256": "bf3f0036f3d1456acd70e6beb8eaedb164edd2c88177fa7f68afaf59b8d422bb",
+   "bytes": 41087
+  },
+  "m/tak3-quer.mp4": {
+   "sha256": "0c4abd7138cd37b906f8c4f5dbac4f949bc5fef5c941f69a8d1d09a6df0240fc",
+   "bytes": 2843197
+  },
+  "m/vorschau-5.jpg": {
+   "sha256": "267d6a81318cc702c78a7dd0a8e5483c281e0c16bca5c7ac3079e15bf81356bf",
+   "bytes": 179034
+  },
+  "tak/academy.js": {
+   "sha256": "b9e138683ce738f45c26265d9c8d95b114ecafe7a7d2f3e33aef79d52079441c",
+   "bytes": 12695
+  },
+  "tak/icon.png": {
+   "sha256": "ff9925cd28c56ff277c70e74881d5209567d7aa556a5894e8de0a3f7461c14dc",
+   "bytes": 76942
+  },
+  "tak/index.html": {
+   "sha256": "d1e19309e9543d7c9da6722ac9b15a278dad46e32174f80685b7c43f86f933a7",
+   "bytes": 23772
+  },
+  "tak/ki.js": {
+   "sha256": "4272d0b36248a16a4af11330f5a046bce28cfd885bedc3777b378bfe80304689",
+   "bytes": 5872
+  },
+  "tak/laden-hoch-0.webp": {
+   "sha256": "008b40d1a04ce25db087dc4a3f5858105800f1377595825752dae56b57bfcb3b",
+   "bytes": 36026
+  },
+  "tak/laden-hoch-steine.webp": {
+   "sha256": "b4a751f3c945c936f5ee284b3e13a9da0c2a21ebc3bca6c14a106de9cf8d7812",
+   "bytes": 22124
+  },
+  "tak/laden-quer-0.webp": {
+   "sha256": "c3f84e934132839827d40a6bddc4b5102e131a7226260351ac264bdc012a53a4",
+   "bytes": 42394
+  },
+  "tak/laden-quer-steine.webp": {
+   "sha256": "f88b81be2c6b482f69c7e72c7f76137daf39584ae98cc6bb68bc047106680093",
+   "bytes": 32702
+  },
+  "tak/lehre.js": {
+   "sha256": "41ac0b588703d4051ecad30faf4841d2d5bbf071fb66a4ed5bc6d4262eb04322",
+   "bytes": 6046
+  },
+  "tak/logo.webp": {
+   "sha256": "a83870e765908cf73c16086afbfbb20367757a2273f77070992d589f5614eb2e",
+   "bytes": 40682
+  },
+  "tak/netz.js": {
+   "sha256": "0321e9253447bc1599e3fc8687f1e799310879e45b2f0966a44070ad26e9c10c",
+   "bytes": 10439
+  },
+  "tak/regeln.js": {
+   "sha256": "612d27c65cc50eb30eb820bdce6a84b485d72feb81aa6736aa266c5bfdc55604",
+   "bytes": 4957
+  },
+  "tak/server.js": {
+   "sha256": "a9f5d9e917da0f93525917d63eac303ca761aabbcace7fcf0398d65e0c4630ee",
+   "bytes": 3895
+  },
+  "tak/spiel.js": {
+   "sha256": "9a23d742afd36116a38f00906b8ce84f9aec986046412536b6451cf5ff1a8ceb",
+   "bytes": 67694
+  },
+  "tak/stellung.js": {
+   "sha256": "2f9141ee7c2b9ad7f6d72382de1bbfb2c590f3353be5970dcad0d04e39dcaa26",
+   "bytes": 957
+  },
+  "tak/szene.js": {
+   "sha256": "78e506982b98a0ef4f041d56ad38913e79b23e4d16c070d806d0946650eec504",
+   "bytes": 24612
+  },
+  "tak/vorschau.jpg": {
+   "sha256": "ec68b9d7017c07cd0fda878b72cfddff35bf8eb0d76746d699a8258b14889928",
+   "bytes": 88466
+  }
+ }
+}
