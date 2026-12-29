@@ -14,3 +14,8 @@ Alles in `web/` ist die Website. Veröffentlicht wird nur auf ausdrücklichen Zu
 - Aus einem Artefakt übernehmen: `artifact-thumbnail` entfernen, `og:`-Angaben mit voller Adresse, Links zu claude.ai auf die eigenen Adressen ändern.
 - `web/tak/`: `server.js` ersetzt die Claude-Schnittstellen room und db durch `server.php`. `netz.js` bleibt unverändert aus dem Artefakt.
 - Beide Startseiten rufen am Ende `/holen.php` auf, das muss bleiben.
+- Ordner der Spiele: `papierrennen/`, `nachglut/`, `sunshifter/`, `sternklau/`, `tak/`. Quelle sind die gleichnamigen Artefakte von SP; bearbeitet wird meist dort, veröffentlicht hier (Dateien neu holen, Kopfangaben, `/holen.php`-Zeile und die unten genannten Anpassungen wieder einsetzen).
+- Nachglut: die beiden `vorgeschichte-*.mp4` (je rund 7 MB, zu groß für den Artefakt-Abruf) liegen unter `https://nachglut.file-co.de/v2/` und werden von dort gestreamt (`vname`, `vladen` in `web/nachglut/index.html`). Diese alte Website nicht löschen oder umleiten, solange das so ist.
+- Alle Spiele teilen sich denselben Browserspeicher: Schlüssel müssen eindeutig sein (`papierrennen…`, `stern1`, `lichtraetsel1`, `nachglut-markt`, `tak-…`) und dürfen nicht umbenannt werden, sonst gehen Spielstände verloren.
+- Sunshifter lädt `welt1.js` bis `welt8.js` selbst; bei geänderten Welten neuen Dateinamen vergeben, wegen des Zwischenspeichers von Cloudflare.
+- Bilder und Filme der vier älteren Spiele in `web/m/` lagen schon auf dem Server und fehlen in diesem Repository.

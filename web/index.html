@@ -51,10 +51,10 @@ nav button[aria-pressed=true]{flex-grow:1.9;transform:skewX(-14deg) translateY(-
 {
 // Neues Spiel: Eintrag ergänzen (logo: Datei, Breite, Höhe; ohne logo steht der Name als Schrift) und <id>-hoch.mp4, <id>-quer.mp4 sowie die gleichnamigen .jpg dazulegen
 const SPIELE=[
-{id:'papierrennen',logo:['logo-papierrennen.webp',917,560],z:['Papierrennen','Mittelberg'],url:'https://paperrace.file-co.de/',farbe:'#6fdc8c',text:'Sechs Tiere, drei Runden, null Rücksicht. Finde die Abkürzung, bevor dir die Krähe die Sicht nimmt.'},
-{id:'nachglut',logo:['logo-nachglut.svg',930,150],z:['Nachglut'],url:'https://nachglut.file-co.de/',farbe:'#ff8a2b',text:'Seit der Sturmnacht wird es hier nie Morgen. Dreh die Zeit zurück und finde heraus, warum.'},
-{id:'sunshifter',logo:['logo-sunshifter.webp',834,260],z:['Sunshifter'],url:'https://sunshifter.file-co.de/',farbe:'#ffd27a',text:'Du hältst die Sonne in der Hand. Schieb sie weiter, und die Schatten verraten ihre Geheimnisse.'},
-{id:'stern',logo:['logo-stern.webp',1029,520],z:['Sternklau'],url:'https://sternklau.file-co.de/',farbe:'#ffe14a',text:'Der Stern vom Christbaum ist weg! Schleich durch die Papierstadt, sammle Beweise und stell den Dieb, bevor es zwölf schlägt.'},
+{id:'papierrennen',logo:['logo-papierrennen.webp',917,560],z:['Papierrennen','Mittelberg'],url:'https://spgames.file-co.de/papierrennen/',farbe:'#6fdc8c',text:'Sechs Tiere, drei Runden, null Rücksicht. Finde die Abkürzung, bevor dir die Krähe die Sicht nimmt.'},
+{id:'nachglut',logo:['logo-nachglut.svg',930,150],z:['Nachglut'],url:'https://spgames.file-co.de/nachglut/',farbe:'#ff8a2b',text:'Seit der Sturmnacht wird es hier nie Morgen. Dreh die Zeit zurück und finde heraus, warum.'},
+{id:'sunshifter',logo:['logo-sunshifter.webp',834,260],z:['Sunshifter'],url:'https://spgames.file-co.de/sunshifter/',farbe:'#ffd27a',text:'Du hältst die Sonne in der Hand. Schieb sie weiter, und die Schatten verraten ihre Geheimnisse.'},
+{id:'stern',logo:['logo-stern.webp',1029,520],z:['Sternklau'],url:'https://spgames.file-co.de/sternklau/',farbe:'#ffe14a',text:'Der Stern vom Christbaum ist weg! Schleich durch die Papierstadt, sammle Beweise und stell den Dieb, bevor es zwölf schlägt.'},
 {id:'tak3',logo:['logo-tak.webp',868,341],z:['TAK'],url:'https://spgames.file-co.de/tak/',farbe:'#c4dd86',text:'Bau deine Straße von Rand zu Rand, bevor dir eine Mauer im Weg steht. Gegen Freunde oder gegen den Computer.'}];
 const $=i=>document.getElementById(i),N=SPIELE.length,HOCH=matchMedia('(max-aspect-ratio:1/1)'),RUHE=matchMedia('(prefers-reduced-motion:reduce)');
 SPIELE.forEach(s=>{if(s.logo)new Image().src=s.logo[0]});
