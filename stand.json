@@ -1,6 +1,6 @@
 {
- "version": "2026-12-29 21:39 UTC, TAK: Raumliste, Englisch, ruhiges B",
- "commit": "48f51bd520a97734f2de84a750660c0f712cd1c8",
+ "version": "2026-12-31 13:53 UTC, Papierrennen: Rosis Traumwelt, Hund",
+ "commit": "16b5e830d06941240aa1746abbce55e3ce3840e8",
  "dateien": {
   "index.html": {
    "sha256": "770eb8509be16848320cd64ef683dd80550ef0e73e548f2fcad8ba9c805a5f91",
@@ -163,8 +163,8 @@
    "bytes": 15891
   },
   "papierrennen/index.html": {
-   "sha256": "0766a8996e36caf62cea0cb8640402e69ee89b79e3da3b5ddc522715263fba09",
-   "bytes": 1713200
+   "sha256": "a7fb549f9ca8a54b7ca6ca1518fc612dc531395cd3708d3bac044ea4363e5908",
+   "bytes": 1903711
   },
   "papierrennen/logo.webp": {
    "sha256": "eb4aa8fa4babaaec1dd45161b4f30cc28de978527316579157bcec85d845b6d1",
